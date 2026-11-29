@@ -272,7 +272,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
 .dados input:not([type=checkbox]){font:inherit;font-size:16px;color:#FFF6EC;background:rgba(255,240,225,.08);border:1px solid rgba(233,197,154,.4);border-radius:16px;padding:13px 16px;outline:none;color-scheme:dark}
 .dados input:focus{border-color:var(--ouro-claro);box-shadow:0 0 0 3px rgba(233,197,154,.18)}
 .dados .d2{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
-.pagw{display:flex;flex-direction:column;gap:8px;margin-top:2px}.pag-t{font-size:13px;color:#E4CDBE;letter-spacing:.02em}.pag-op{display:flex;flex-wrap:wrap;gap:8px}.pag-op button{border:1px solid rgba(201,147,90,.5);background:transparent;color:#FFF6EC;border-radius:999px;padding:10px 18px;font-family:inherit;font-size:14.5px;cursor:pointer;transition:background .3s}.pag-op button.on{background:linear-gradient(150deg,#f1d3a0,#c99556);color:#3b0a14;border-color:transparent}.pag-obs{color:#b9998a;font-size:12.5px}
+.pagw{display:flex;flex-direction:column;gap:8px;margin-top:2px}.pag-t{font-size:13px;color:#E4CDBE;letter-spacing:.02em}.pag-op{display:flex;flex-wrap:wrap;gap:8px}.pag-op button{border:1px solid rgba(201,147,90,.5);background:transparent;color:#FFF6EC;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14.5px;cursor:pointer;transition:background .3s}.pag-op button.on{background:linear-gradient(150deg,#f1d3a0,#c99556);color:#3b0a14;border-color:transparent}.pag-obs{color:#b9998a;font-size:12.5px}
 .dados .ck{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:#FFF6EC}
 .dados .ck input{width:20px;height:20px;accent-color:#C9935A}
 .dados small{font-size:12.5px;color:#C9AFA0}
@@ -396,7 +396,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
         <div class="d2"><label>Data de retirada<input id="f-data" type="date"></label><label>Horário<input id="f-hora" type="time"></label></div>
         <label class="ck"><input id="f-pres" type="checkbox"> É para presente</label>
         <label id="l-cart" style="display:none">Mensagem do cartão<input id="f-cart" maxlength="140" placeholder="Ex.: Feliz aniversário, mãe!"></label>
-        <div class="pagw"><span class="pag-t">Como prefere pagar?</span><div class="pag-op" id="f-pag"></div><small class="pag-obs">O sinal de 50% é sempre no Pix. O restante você paga na retirada.</small></div>
+        <div class="pagw"><span class="pag-t">Como prefere pagar?</span><div class="pag-op" id="f-modo"><button type="button" data-modo="sinal" class="on">50% agora e o resto na retirada</button><button type="button" data-modo="total">Tudo de uma vez</button></div><div class="pag-op" id="f-pag"></div><small class="pag-obs" id="pag-res"></small></div>
         <small>Pode deixar em branco e completar no WhatsApp.</small>
       </div>
       <a class="btn magnetico" id="pedir" data-cursor="PEDIR" href="#">Pedir pelo WhatsApp <span class="seta">→</span></a>
@@ -578,10 +578,10 @@ void main(){
       + 'Data de retirada: '+(fmtData||'')+'\n'
       + 'Horário: '+(horaC||'')+'\n'
       + 'É para presente? '+(pres ? 'Sim. Mensagem do cartão: '+cartC : 'Não')+'\n'
-      + 'Pagamento: '+(window.AURE_PAG ? window.AURE_PAG+' (sinal de 50% no Pix)' : 'a combinar')+'\n';
+      + 'Pagamento: '+(window.AURE_PAGTXT ? window.AURE_PAGTXT(totP||0) : 'a combinar')+'\n';
     $('#pedir').href = 'https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg);
-    PEDIDO = {cliente:nomeC||'', tel:telC, cartao:pres?cartC:'', entrega:dataC||'', hora:horaC||'', presente:pres, itens:its, preco:totP||0};
-    desenhaSacola();
+    PEDIDO = {cliente:nomeC||'', tel:telC, cartao:pres?cartC:'', entrega:dataC||'', hora:horaC||'', presente:pres, itens:its, preco:totP||0}; window.PEDIDO = PEDIDO;
+    desenhaSacola(); if (window.AURE_PAG_RESUMO) window.AURE_PAG_RESUMO();
   }
   document.addEventListener('click', function(e){
     var b = e.target.closest('button'); if(!b) return;
@@ -757,7 +757,7 @@ void main(){
       if (!window.firebase || !window.FIREBASE || /^COLE/.test(window.FIREBASE.apiKey)) return;
       if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE);
       firebase.firestore().doc('config/cardapio').get().then(function(s){
-        if (!s.exists) return; var c = s.data(); if (c && Array.isArray(c.pags) && c.pags.length && window.AURE_SET_PAGS) window.AURE_SET_PAGS(c.pags); if (!c || !c.p) return;
+        if (!s.exists) return; var c = s.data(); if (c && window.AURE_SET_PAGS) window.AURE_SET_PAGS(c.pags||[], c.taxas||null); if (!c || !c.p) return;
         D.p = c.p;
         if (c.mix){ var m = c.mix; MIX.graos = m.graos||MIX.graos; MIX.choc = m.choc||MIX.choc; MIX.mk = m.mk||MIX.mk; MIX.mo = m.mo||MIX.mo;
           if (m.emb){ MIX.q = m.emb.q; MIX.b = m.emb.b; MIX.t = m.emb.t; } if (m.fmt){ MIX.fmt = m.fmt; MIX.peB = (m.fmt.b||{}).extra||MIX.peB; } }
@@ -800,8 +800,8 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
         if (!itens.length) return ok(false);
         var totalP = Math.round(itens.reduce(function(a,i){ return a+(i.preco||0); },0)*100)/100;
         var doc = {cliente:(P.cliente||'Cliente do cardápio').slice(0,80), tel:String(P.tel||'').slice(0,20), presente:!!P.presente, cartao:String(P.cartao||'').slice(0,140), entrega:P.entrega||'', hora:P.hora||'',
-          itens:itens, total:totalP, pag:(window.AURE_PAG||'Pix'), sinal:0, obs:'',
-          status:'aberta', origem:'cardapio', aguardandoZap:true, codigo:(window.AURE_COD||''), pagPref:(window.AURE_PAG||''), criado:new Date().toISOString()};
+          itens:itens, total:totalP, pag:(window.AURE_PAG||''), sinal:0, obs:'',
+          status:'aberta', origem:'cardapio', aguardandoZap:true, codigo:(window.AURE_COD||''), pagModo:(window.AURE_MODO||'sinal'), taxaPct:((window.AURE_PAGINFO && window.AURE_PAGINFO(0).taxaPct)||null), criado:new Date().toISOString()};
         var feito = false, fim = function(v){ if (!feito){ feito = true; clearTimeout(t); ok(v); } };
         var t = setTimeout(function(){ fim(false); }, 8000);
         var viaSDK = function(){ try{ if (!window.firebase) return fim(false); if (!firebase.apps.length) firebase.initializeApp(FIREBASE);
@@ -826,13 +826,43 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
 </script>
 <script>
 (function(){
-  var PAGS = ['Pix','Cartão','Dinheiro'];
-  function desenhaPag(){ var box = document.getElementById('f-pag'); if (!box) return;
+  var PAGS = ['Pix','Débito','Crédito'], TX = {deb:null, cred:null};
+  window.AURE_MODO = 'sinal'; window.AURE_PAG = '';
+  function brl(v){ return 'R$ '+v.toFixed(2).replace('.',','); }
+  function taxa(f){ return f==='Débito' ? TX.deb : f==='Crédito' ? TX.cred : null; }
+  window.AURE_PAGINFO = function(total){
+    var agora = window.AURE_MODO==='total' ? total : total/2, f = window.AURE_PAG, cart = f==='Débito'||f==='Crédito', tx = taxa(f), t = (cart && tx) ? Math.round(agora*tx)/100 : 0;
+    return {modo:window.AURE_MODO, pag:f, agora:agora, taxaPct:cart?tx:null, taxa:t, cartao:cart};
+  };
+  window.AURE_PAGTXT = function(total){
+    var i = window.AURE_PAGINFO(total||0), f = i.pag ? (i.pag==='Pix'?'no Pix':'no '+i.pag.toLowerCase()) : '';
+    var base = (i.modo==='total' ? 'Tudo de uma vez' : 'Sinal de 50% agora e o restante na retirada') + (f?' · '+f:'');
+    if (!total) return base;
+    var v = (i.modo==='total' ? 'Agora: ' : 'Sinal: ')+brl(i.agora);
+    if (i.cartao) v += i.taxaPct ? ' + taxa da maquininha '+String(i.taxaPct).replace('.',',')+'% ('+brl(i.taxa)+') = '+brl(i.agora+i.taxa) : ' + taxa da maquininha';
+    return base+' · '+v;
+  };
+  function desenhaPag(){
+    var box = document.getElementById('f-pag'); if (!box) return;
     if (window.AURE_PAG && PAGS.indexOf(window.AURE_PAG)<0) window.AURE_PAG = '';
-    box.innerHTML = PAGS.map(function(p){ return '<button type="button" data-pag="'+p+'" class="'+(window.AURE_PAG===p?'on':'')+'">'+p+'</button>'; }).join(''); }
-  window.AURE_SET_PAGS = function(l){ PAGS = l; desenhaPag(); };
-  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-pag]'); if (!b) return; e.preventDefault(); e.stopPropagation();
-    window.AURE_PAG = window.AURE_PAG===b.dataset.pag ? '' : b.dataset.pag; desenhaPag(); var n = document.getElementById('f-nome'); if (n) n.dispatchEvent(new Event('input')); }, true);
+    box.innerHTML = PAGS.map(function(p){ return '<button type="button" data-pag="'+p+'" class="'+(window.AURE_PAG===p?'on':'')+'">'+p+'</button>'; }).join('');
+    document.querySelectorAll('#f-modo [data-modo]').forEach(function(b){ b.classList.toggle('on', b.dataset.modo===window.AURE_MODO); });
+    resumo();
+  }
+  function resumo(){ var r = document.getElementById('pag-res'); if (!r) return; var tot = (window.PEDIDO && window.PEDIDO.preco) || 0;
+    var i = window.AURE_PAGINFO(tot), linhas = [];
+    if (tot){ linhas.push((i.modo==='total'?'Você paga agora: ':'Sinal agora: ')+brl(i.agora)+(i.cartao ? (i.taxaPct ? ' + taxa da maquininha ('+brl(i.taxa)+') = '+brl(i.agora+i.taxa) : ' + taxa da maquininha') : ''));
+      if (i.modo!=='total') linhas.push('Na retirada: '+brl(tot-i.agora)); }
+    if (i.cartao) linhas.push('No cartão, a taxa da maquininha é paga por você. Enviamos o link de pagamento.');
+    r.innerHTML = linhas.join('<br>');
+  }
+  window.AURE_PAG_RESUMO = resumo;
+  window.AURE_SET_PAGS = function(l, tx){ var m = []; (l||[]).forEach(function(x){ if (x==='Cartão'){ m.push('Débito','Crédito'); } else if (x!=='Dinheiro') m.push(x); }); if (m.length) PAGS = m.filter(function(v,i,a){ return a.indexOf(v)===i; }); if (tx) TX = {deb:tx.deb, cred:tx.cred}; desenhaPag(); };
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && (e.target.closest('[data-pag]') || e.target.closest('[data-modo]')); if (!b) return; e.preventDefault(); e.stopPropagation();
+    if (b.dataset.modo) window.AURE_MODO = b.dataset.modo; else window.AURE_PAG = window.AURE_PAG===b.dataset.pag ? '' : b.dataset.pag;
+    desenhaPag(); var n = document.getElementById('f-nome'); if (n) n.dispatchEvent(new Event('input'));
+  }, true);
   desenhaPag();
 })();
 </script>

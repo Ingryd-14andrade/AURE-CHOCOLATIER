@@ -879,7 +879,7 @@ async function publicarCardapio(){
   if(!db) return; const P = PR();
   try{ await db.doc('config/cardapio').set({p:tabelaPrecos(P), sabores:P.sabores.map(x=>[x[0],x[1]]),
     mix:{graos:P.graos, choc:P.choc, mk:P.mk, mo:{q:moPeca(P,'q'),b:moPeca(P,'b'),t:moPeca(P,'t')}, emb:P.emb, fmt:P.fmt},
-    pags:(S.cfg.pags||['Pix','Cartão','Dinheiro']), atualizado:new Date().toISOString()}); }catch(e){}
+    pags:pagsCfg(), taxas:{deb:S.cfg.taxaDeb??null, cred:S.cfg.taxaCred??null}, atualizado:new Date().toISOString()}); }catch(e){}
 }
 function verNota(id){
   const c = S.comp[id]; if(!c) return;
@@ -1327,7 +1327,7 @@ const ETAPAS = [
   ['sinal','Aguardando sinal','Mande a chave Pix e confirme quando cair'],
   ['producao','Para produzir','Sinal pago, é só fazer'],
   ['pronta','Pronto para retirar','Avise a cliente e entregue']];
-function ctxDe(e){ const its=(e.itens||[]).map(i=>`• ${i.qtd||1}× ${i.nome}`).join('\n'); return {nome:e.cliente,itens:its,total:e.total||0,sinal:e.sinal||0,hora:horaDe(e)||'',entrega:e.entrega}; }
+function ctxDe(e){ const its=(e.itens||[]).map(i=>`• ${i.qtd||1}× ${i.nome}`).join('\n'); return {nome:e.cliente,itens:its,total:e.total||0,sinal:e.sinal||0,hora:horaDe(e)||'',entrega:e.entrega,pag:e.pag,pagModo:e.pagModo}; }
 const telOk = t => String(t||'').replace(/\D/g,'').length>=10;
 const WA_ETAPA = {sinal:['confirmacao','💬 Mandar confirmação + Pix'], producao:['sinalok','💬 Avisar que o sinal caiu'], pronta:['pronto','💬 Avisar que está pronto'], ok:['obrigado','💬 Agradecer']};
 const WA_FEITO = {confirmacao:'Confirmação enviada · aguardando o Pix', sinalok:'Cliente avisada do sinal', pronto:'Cliente avisada que está pronto', obrigado:'Agradecimento enviado'};
@@ -1594,7 +1594,7 @@ async function marcarEtapa(id,i,v){ const e = clone(S.enc[id]); if(!e) return; c
 
 /* ===== CONFIGURAÇÕES ===== */
 function vCfg(){
-  const c = S.cfg, pags = c.pags || ['Pix','Cartão','Dinheiro'];
+  const c = S.cfg, pags = pagsCfg();
   const ex = fillMsg('confirmacao',{nome:'Luana',itens:'• 1× Caixa 4 quadradinhos · Pistache · 40%',total:25.9,sinal:0,entrega:addDias(2),hora:'15:00'});
   return `
   ${topo('Gestão · Aure','Configurações','Dados da loja, chave Pix, mensagens e acessos.')}
@@ -1604,7 +1604,10 @@ function vCfg(){
     <label for="c-pix">Chave Pix (vai nas mensagens)</label><input id="c-pix" value="${esc(c.pix||'')}" placeholder="CPF, e-mail, telefone ou chave aleatória">
     <label for="c-link">Link do cardápio</label><input id="c-link" value="${esc(c.link||'')}" placeholder="https://…">
     <label for="c-ret">Nota de retirada</label><input id="c-ret" value="${esc(c.retirada||'Retirada com hora marcada. Não fazemos entrega.')}">
-    <label>Formas de pagamento aceitas</label><div class="pills">${['Pix','Cartão','Dinheiro'].map(p=>`<button class="pill ${pags.includes(p)?'on':''}" data-act="c-pag" data-k="${p}">${pags.includes(p)?'✓ ':''}${p}</button>`).join('')}</div>
+    <label>Formas de pagamento aceitas</label><div class="pills">${['Pix','Débito','Crédito','Dinheiro'].map(p=>`<button class="pill ${pags.includes(p)?'on':''}" data-act="c-pag" data-k="${p}">${pags.includes(p)?'✓ ':''}${p}</button>`).join('')}</div>
+    <div class="note" style="margin-top:6px">No cardápio aparecem Pix, Débito e Crédito. Dinheiro fica só pra combinar na retirada.</div>
+    <label for="c-tdeb">Taxa da maquininha no débito (%) · cobrada do cliente</label><input id="c-tdeb" inputmode="decimal" value="${c.taxaDeb ?? ''}" placeholder="Ex.: 1,99">
+    <label for="c-tcred">Taxa da maquininha no crédito (%) · cobrada do cliente</label><input id="c-tcred" inputmode="decimal" value="${c.taxaCred ?? ''}" placeholder="Ex.: 4,99">
     <button class="btn p" data-act="cfg-salvar" style="margin-top:16px">SALVAR CONFIGURAÇÕES</button></div>
   ${(()=>{ const [st,txt] = pushStatus(); return `<div class="bx"><h3>Notificação no celular</h3><p>${txt}</p>${st==='pode'?'<button class="btn p" data-act="push">🔔 ATIVAR NOTIFICAÇÕES NESTE APARELHO</button>':st==='on'?'<button class="btn" data-act="push">ATIVAR DE NOVO</button>':''}</div>`; })()}
   <div class="bx"><h3>Aviso de pedido novo</h3><p>Quando chega pedido do cardápio, o app toca um sininho, vibra e mostra o aviso. Deixe o app aberto (pode ser em outra aba) para ouvir.</p>
@@ -1737,7 +1740,7 @@ async function entregarEnc(el){
 const MSG_PAD = {
   abordagem:{n:'Primeiro contato',t:'Olá{, nome}! Aqui é da {marca} 🤎\nQue alegria receber seu contato! Fazemos chocolates finos, feitos à mão e sob encomenda.\nQuer que eu te envie nosso catálogo com os sabores e preços?'},
   catalogo:{n:'Enviar cardápio',t:'Olá{, nome}! Que bom ter você por aqui 🤎\nSegue o cardápio da {marca}:{link}\n\nÉ só montar sua caixa e tocar em "Pedir pelo WhatsApp". O pedido chega pronto pra gente e aí te mandamos a confirmação com o Pix do sinal (50%).'},
-  confirmacao:{n:'Confirmar encomenda',t:'Olá, {nome}! Sua encomenda {marca} está anotada 🤎\n\n{itens}\n\nTotal: {total}\nSinal (50%): {sinal50}\nRetirada: {entrega}\n\nPara confirmar, o sinal pode ser enviado por Pix: {pix}'},
+  confirmacao:{n:'Confirmar encomenda',t:'Olá, {nome}! Sua encomenda {marca} está anotada 🤎\n\n{itens}\n\nTotal: {total}\nRetirada: {entrega}\n\n{pagamento}'},
   sinalok:{n:'Sinal recebido',t:'Oi, {nome}! Recebemos seu sinal de {sinal} 🤎\nSua encomenda {marca} está confirmada para {entrega}. Já já começamos a produzir!'},
   sinal:{n:'Lembrar do sinal',t:'Oi, {nome}! Passando para lembrar do sinal de {sinal50} para garantirmos sua encomenda de {entrega} 🤎\nChave Pix: {pix}'},
   pronto:{n:'Encomenda pronta',t:'{nome}, sua encomenda {marca} está pronta ✨\nRetirada: {entrega}.\nValor restante: {restante}.'},
@@ -1747,19 +1750,32 @@ const MSG_PAD = {
   retorno:{n:'Saudade / novidades',t:'Oi, {nome}! Saudade de você por aqui 🤎\nTemos novidades na {marca}. Quer ver o catálogo atualizado?'}
 };
 const msgT = k => (S.cfg.msgs||{})[k] ?? MSG_PAD[k].t;
+function pagsCfg(){ const p = S.cfg.pags || ['Pix','Débito','Crédito','Dinheiro']; return p.flatMap(x=>x==='Cartão'?['Débito','Crédito']:[x]).filter((v,i,a)=>a.indexOf(v)===i); }
+function pct(v){ const n = parseFloat(String(v||'').replace(',','.')); return isFinite(n) && n>=0 ? n : null; }
+function pagTexto(ctx){
+  const tot = ctx.total||0, modo = ctx.pagModo==='total' ? 'total' : 'sinal', f = ctx.pag || 'Pix', agora = modo==='total' ? tot : tot/2;
+  const cartao = f==='Débito' || f==='Crédito', tx = cartao ? (f==='Débito' ? S.cfg.taxaDeb : S.cfg.taxaCred) : null;
+  let l = modo==='total' ? `Pagamento total: ${brl(agora)}` : `Sinal (50%): ${brl(agora)}\nRestante na retirada: ${brl(tot-agora)}`;
+  if(cartao){
+    if(tx!=null && tx>0){ const t = Math.round(agora*tx)/100; l += `\nNo ${f.toLowerCase()}: + taxa da maquininha (${String(tx).replace('.',',')}%) ${brl(t)} = ${brl(agora+t)}`; }
+    else l += `\nNo ${f.toLowerCase()} (+ taxa da maquininha)`;
+    l += `\n\nPara confirmar, te envio o link de pagamento no cartão.`;
+  } else l += `\n\nPara confirmar, ${modo==='total'?'o valor':'o sinal'} pode ser enviado por Pix: ${S.cfg.pix||'(cadastre a chave Pix em Configurações)'}`;
+  return l;
+}
 function fillMsg(k, ctx={}){
   const nome = (ctx.nome||'').trim().split(' ')[0];
   const tot = ctx.total||0, sin = ctx.sinal||0;
-  const rep = {nome, marca:marca(), itens:ctx.itens||'', total:brl(tot), sinal:brl(sin), sinal50:brl(tot/2), restante:brl(Math.max(0,tot-sin)), entrega:ctx.entrega?diaTxt(ctx.entrega)+(ctx.hora?' às '+ctx.hora:''):'a combinar', pix:S.cfg.pix||'(cadastre a chave Pix em Configurações)', catalogo:catTexto(), link:S.cfg.link?'\n'+S.cfg.link:''};
+  const rep = {nome, marca:marca(), itens:ctx.itens||'', total:brl(tot), sinal:brl(sin), sinal50:brl(tot/2), restante:brl(Math.max(0,tot-sin)), entrega:ctx.entrega?diaTxt(ctx.entrega)+(ctx.hora?' às '+ctx.hora:''):'a combinar', pix:S.cfg.pix||'(cadastre a chave Pix em Configurações)', pagamento:pagTexto(ctx), catalogo:catTexto(), link:S.cfg.link?'\n'+S.cfg.link:''};
   return msgT(k).replace(/\{, nome\}/g, nome?', '+nome:'').replace(/\{(\w+)\}/g,(m,v)=>rep[v]??m);
 }
 function wa(tel, text){ const dig = String(tel||'').replace(/\D/g,''); const num = dig.length>=10 ? (dig.length<=11?'55'+dig:dig) : ''; return 'https://wa.me/'+num+'?text='+encodeURIComponent(text); }
 const msgLink = (k,tel,ctx,sub) => `<a href="${wa(tel,fillMsg(k,ctx))}" target="_blank" rel="noopener" data-msg="${k}"><div><b>${MSG_PAD[k].n}</b>${sub?`<small>${sub}</small>`:''}</div><span class="go">ABRIR ›</span></a>`;
-function encCtx(){ const its = Object.entries(ed.q||{}).filter(([id,q])=>q>0&&S.prod[id]).map(([id,q])=>`• ${q}× ${S.prod[id].nome}`).concat((ed.cx||[]).filter(i=>i.qtd>0).map(i=>`• ${i.qtd}× ${i.nome}`)).join('\n'); return {nome:ed.cliente,itens:its,total:encTotal(),sinal:ed.sinal||0,hora:ed.hora||'',entrega:ed.entrega}; }
+function encCtx(){ const its = Object.entries(ed.q||{}).filter(([id,q])=>q>0&&S.prod[id]).map(([id,q])=>`• ${q}× ${S.prod[id].nome}`).concat((ed.cx||[]).filter(i=>i.qtd>0).map(i=>`• ${i.qtd}× ${i.nome}`)).join('\n'); return {nome:ed.cliente,itens:its,total:encTotal(),sinal:ed.sinal||0,hora:ed.hora||'',entrega:ed.entrega,pag:ed.pag,pagModo:ed.pagModo}; }
 function encMsgs(){ const c = encCtx(), t = ed.tel; if(!telOk(t)) return `<div class="hint" style="padding:14px;border-radius:18px;background:#f6efe7;color:var(--wine)">📱 Coloque o WhatsApp da cliente no campo acima. Aí as mensagens abrem direto na conversa dela, sem precisar salvar o contato.</div>`; return ['confirmacao','sinalok','pronto','obrigado','sinal'].map(k=>{ const h = msgLink(k,t,c), f = (ed.enviados||{})[k]; return (S.enc[ed.id] ? h.replace('data-msg=',`data-wa="${ed.id}" data-k="${k}" data-msg=`) : h).replace('<span class="go">ABRIR ›</span>', f ? '<span class="go" style="color:#1f6b3d">✓ ENVIADA</span>' : '<span class="go">ABRIR ›</span>'); }).join(''); }
 function msgsSheet(){
   sheet('Mensagens prontas', `
-    <div class="note">Use {nome}, {itens}, {total}, {sinal50}, {restante}, {entrega} e {pix}. O app troca pelos dados do cliente.</div>
+    <div class="note">Use {nome}, {itens}, {total}, {sinal50}, {restante}, {entrega}, {pix} e {pagamento}. O app troca pelos dados do cliente.</div>
     <div class="card"><div class="lab">CHAVE PIX</div><input class="in" id="m-pix" value="${esc(S.cfg.pix||'')}" placeholder="telefone, e-mail ou CNPJ" style="font-size:17px">
       <div class="lab">LINK DO CATÁLOGO (opcional)</div><input class="in" id="m-link" value="${esc(S.cfg.link||'')}" placeholder="link do PDF no Google Drive ou do Instagram" style="font-size:15px"></div>
     ${Object.keys(MSG_PAD).map(k=>`<div><div class="lab" style="margin-bottom:6px">${MSG_PAD[k].n.toUpperCase()}</div><textarea class="ta" id="mt-${k}" aria-label="${MSG_PAD[k].n}">${esc(msgT(k))}</textarea></div>`).join('')}
@@ -1925,8 +1941,8 @@ const A = {
     try{ await navigator.clipboard.writeText(t); notasDica(true); }catch(e){ toast('Não consegui copiar'); } },
   sem:d=>{ UI.sem = (UI.sem||0)+(+d.d); later(); },
   'cp-link':async()=>{ if(!S.cfg.link){ UI.tab='cfg'; later(); toast('Cadastre o link do cardápio'); return; } try{ await navigator.clipboard.writeText(S.cfg.link); toast('Link copiado'); }catch(e){ toast('Segure o link para copiar'); } },
-  'c-pag':d=>{ const p = (S.cfg.pags||['Pix','Cartão','Dinheiro']).slice(); const i = p.indexOf(d.k); if(i>=0) p.splice(i,1); else p.push(d.k); S.cfg = {...S.cfg,pags:p}; later(); setTimeout(publicarCardapio,1500); },
-  'cfg-salvar':async()=>{ const v = id => $('#'+id).value.trim(); S.cfg = {...S.cfg, marca:v('c-marca')||'Aure', whats:v('c-whats'), pix:v('c-pix'), link:v('c-link'), retirada:v('c-ret')}; await putCfg(S.cfg); later(); toast('Configurações salvas'); },
+  'c-pag':d=>{ const p = pagsCfg().slice(); const i = p.indexOf(d.k); if(i>=0) p.splice(i,1); else p.push(d.k); S.cfg = {...S.cfg,pags:p}; later(); setTimeout(publicarCardapio,1500); },
+  'cfg-salvar':async()=>{ const v = id => $('#'+id).value.trim(); S.cfg = {...S.cfg, marca:v('c-marca')||'Aure', whats:v('c-whats'), pix:v('c-pix'), link:v('c-link'), retirada:v('c-ret'), taxaDeb:pct(v('c-tdeb')), taxaCred:pct(v('c-tcred'))}; await putCfg(S.cfg); later(); publicarCardapio(); toast('Configurações salvas'); },
   'pt-c':d=>{ UI.pc.c = d.k; later(); }, 'pt-f':d=>{ UI.pc.f = d.k; later(); },
   'pt-ver':d=>verComposicao(d.s,d.q), 'pt-editar':()=>editarCustos(),
   'pt-salvar':()=>salvarPrecos(false), 'pt-padrao':(d,el)=>{ if(!arm('ptp')){ el.textContent = 'toque de novo para confirmar'; return; } salvarPrecos(true); },
