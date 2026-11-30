@@ -559,6 +559,7 @@ async function boot(){
   for (const [col,key] of Object.entries(COLS)){
     db.collection(col).onSnapshot(snap=>{ const o = {}; snap.docs.forEach(x=>{ o[x.id] = {id:x.id,...x.data()}; }); if(col==='encomendas'){ const a = {}, pz = {}; for(const k in o) (o[k].aguardandoZap ? pz : a)[k] = o[k]; S.enc = a; S.pend = pz; chegou(snap); } else S[key] = o; if(!snap.metadata.fromCache) done(col); later(); }, fail);
   }
+  db.collection('pagamentos').onSnapshot(snap=>{ snap.docs.forEach(x=>{ const d = x.data(); if(!d.verificado) filaPed = filaPed.then(()=>conferirPagto(x.id, d)); }); }, ()=>{});
   db.doc('config/precos').onSnapshot(s=>{ if(s.exists){ S.calc = s.data(); later(); } }, ()=>{});
   db.doc('config/geral').onSnapshot(s=>{ S.cfg = Object.assign({markup:3}, s.exists?s.data():{}); if(!s.metadata.fromCache) done('config'); later(); }, fail);
 }
@@ -580,6 +581,25 @@ function chegou(snap){
 let filaPed = Promise.resolve();
 const chaveJunta = e => (e && e.entrega && telOk(e.tel)) ? dig(e.tel).slice(-8)+'|'+e.entrega+'|'+(e.hora||'') : null;
 const podeJuntar = e => e && e.status!=='entregue' && !((e.sinal||0)>0);
+const conferindo = new Set();
+async function conferirPagto(pid, d){
+  if(conferindo.has(pid)) return; conferindo.add(pid);
+  try{
+    const r = await fetch('/api/verificar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:d.order_nsu, transaction_nsu:d.transaction_nsu, slug:d.slug})});
+    const j = await r.json().catch(()=>({}));
+    if(!j.ok || !j.paid){ return; }
+    const id = d.order_nsu, e = S.enc[id] || S.pend[id];
+    if(!e){ await db.collection('pagamentos').doc(pid).set({verificado:true, semPedido:true}, {merge:true}); return; }
+    const valor = Math.round((j.amount||0))/100;
+    const pg = {valor, pagoCliente:Math.round((j.paid_amount||0))/100, metodo:j.capture_method==='pix'?'Pix (site)':'Cartão (site)', parcelas:j.installments||1, comprovante:d.receipt_url||'', nsu:d.transaction_nsu, em:new Date().toISOString()};
+    let n = {...clone(e), sinal:Math.round(((e.sinal||0)+valor)*100)/100, pagoOnline:pg, pag:pg.metodo, visto:false};
+    if(n.aguardandoZap){ n.aguardandoZap = false; n.chegouZap = new Date().toISOString(); n.num = n.num || proxNum(); try{ n.clienteId = await upsertCli(n); }catch(x){} }
+    await put('encomendas', id, n); delete S.pend[id]; S.enc[id] = n; UI.novo = id;
+    await db.collection('pagamentos').doc(pid).set({verificado:true, pedido:id}, {merge:true});
+    toast('💳 Pagamento de '+String(n.cliente||'').split(' ')[0]+' confirmado: '+brl(valor)); try{ tocarSino(); }catch(x){}
+    later();
+  }catch(x){} finally{ conferindo.delete(pid); }
+}
 async function zapChegou(id){
   const e = S.pend[id]; if(!e) return;
   const b0 = {...clone(e), aguardandoZap:false, visto:false, chegouZap:new Date().toISOString()};
@@ -1351,7 +1371,7 @@ function estCard(e){
         <div class="es-it">${its||'—'}</div>${(e.presente||/presente/i.test(e.obs||''))?`<div class="es-pr">🎁 presente${e.cartao?' · “'+esc(e.cartao)+'”':''}</div>`:''}</div>
       <div class="es-v">${brl(e.total)}<small>${(e.sinal||0)>0?'pago '+brl(e.sinal)+'<br>falta '+brl(rec):'nada pago'}</small></div>
     </button>
-    <div class="es-acts">${waBtn(e)}<button class="es-nt" data-act="nota" data-id="${e.id}">🧾 Notinha</button><button class="es-go" data-act="${go[0]}" data-id="${e.id}">${go[1]}</button></div>
+    ${e.pagoOnline?`<div style="margin:0 10px 8px;padding:9px 12px;border-radius:14px;background:#eaf8ef;color:#1f6b3d;font:600 13px var(--sans)">💳 Pago pelo site · ${brl(e.pagoOnline.valor)}${e.pagoOnline.parcelas>1?" em "+e.pagoOnline.parcelas+"x":""}${e.pagoOnline.comprovante?` · <a href="${esc(e.pagoOnline.comprovante)}" target="_blank" rel="noopener" style="color:#1f6b3d">comprovante</a>`:""}</div>`:""}<div class="es-acts">${waBtn(e)}<button class="es-nt" data-act="nota" data-id="${e.id}">🧾 Notinha</button><button class="es-go" data-act="${go[0]}" data-id="${e.id}">${go[1]}</button></div>
   </div>`;
 }
 function vEnc(){

@@ -530,7 +530,7 @@ void main(){
     }
     $('#add-cx').disabled = SAC.length >= MAXI;
     $('#add-cx').textContent = SAC.length >= MAXI ? 'Máximo de '+MAXI+' itens por pedido' : (SAC.length ? '+ Adicionar à sacola e escolher mais uma' : '+ Adicionar à sacola e escolher outra');
-    var pd = $('#pedir'); if (pd && !pd.dataset.enviando) pd.innerHTML = (its.length>1 ? 'Pedir tudo ('+its.length+' itens) pelo WhatsApp' : 'Pedir pelo WhatsApp')+' <span class="seta">→</span>';
+    var pd = $('#pedir'); if (pd && !pd.dataset.enviando) pd.innerHTML = (window.AURE_PAG==='Cartão' ? 'Pagar com cartão' : (its.length>1 ? 'Pedir tudo ('+its.length+' itens) pelo WhatsApp' : 'Pedir pelo WhatsApp'))+' <span class="seta">→</span>';
   }
   function render(pulse){
     if (st.f==='t'){ if (st.q!==1 && st.q!==2) st.q = (st.s==='Sortida' ? 2 : 1); if (st.q===1){ if (st.s==='Sortida' || st.s==='Meio a meio') st.s = 'Clássica'; if (st.c==='mx') st.c = '40'; } }
@@ -805,10 +805,10 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
         var feito = false, fim = function(v){ if (!feito){ feito = true; clearTimeout(t); ok(v); } };
         var t = setTimeout(function(){ fim(false); }, 8000);
         var viaSDK = function(){ try{ if (!window.firebase) return fim(false); if (!firebase.apps.length) firebase.initializeApp(FIREBASE);
-          firebase.firestore().collection('encomendas').add(doc).then(function(){ fim(true); }, function(){ fim(false); }); }catch(x){ fim(false); } };
+          firebase.firestore().collection('encomendas').add(doc).then(function(ref){ window.AURE_DOCID = ref.id; fim(true); }, function(){ fim(false); }); }catch(x){ fim(false); } };
         var url = 'https://firestore.googleapis.com/v1/projects/'+FIREBASE.projectId+'/databases/(default)/documents/encomendas?key='+FIREBASE.apiKey;
         fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fields:fsCampos(doc)})})
-          .then(function(r){ if (r.ok) fim(true); else viaSDK(); }, viaSDK);
+          .then(function(r){ if (r.ok) return r.json().then(function(j){ window.AURE_DOCID = String(j.name||'').split('/').pop(); fim(true); }, function(){ fim(true); }); viaSDK(); }, viaSDK);
       }catch(e){ ok(false); }
     });
   }
@@ -820,50 +820,94 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
     tf.style.boxShadow = '';
     a.dataset.enviando = '1';
     var href = a.href, txt = a.innerHTML; a.innerHTML = 'Enviando pedido…';
+    if (window.AURE_PAG === 'Cartão'){ a.innerHTML = 'Preparando o pagamento…';
+      window.AURE_DOCID = '';
+      salvarNoApp().then(function(ok){
+        var P = window.PEDIDO || {}, tot = P.preco || 0, cod = window.AURE_COD || '', id = window.AURE_DOCID;
+        var falha = function(m){ a.innerHTML = txt; delete a.dataset.enviando; alert(m || 'Não conseguimos abrir o pagamento agora. Escolha Pix ou tente de novo.'); };
+        if (!tot || (P.itens||[]).some(function(i){ return !i.temP; })) return falha('Esse pedido tem item com valor a confirmar. Escolha Pix pra combinar pelo WhatsApp.');
+        if (!ok || !id) return falha();
+        var its = window.AURE_MODO === 'total'
+          ? (P.itens||[]).map(function(i){ return {description:(i.tam+' · '+i.sab).slice(0,110), quantity:1, price:Math.round((i.p||0)*100)}; })
+          : [{description:'Sinal de 50% · pedido '+cod, quantity:1, price:Math.round(tot*50)}];
+        try{ localStorage.setItem('aure-pagto', JSON.stringify({msg:decodeURIComponent((href.split('text=')[1]||'')), cod:cod, id:id, t:Date.now()})); }catch(x){}
+        fetch('/api/pagar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, items:its, customer:{name:P.cliente||'', phone_number:P.tel||''}})})
+          .then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok && j.url) window.location.href = j.url; else falha(); }, function(){ falha(); });
+      });
+      return;
+    }
     salvarNoApp().then(function(){ a.innerHTML = txt; delete a.dataset.enviando; window.location.href = href; });
   }, true);
 
 </script>
 <script>
 (function(){
-  var PAGS = ['Pix','Débito','Crédito'], TX = {deb:null, cred:null};
+  var PAGS = ['Pix','Cartão'], TX = {deb:null, cred:null};
   window.AURE_MODO = 'sinal'; window.AURE_PAG = '';
   function brl(v){ return 'R$ '+v.toFixed(2).replace('.',','); }
   function taxa(f){ return f==='Débito' ? TX.deb : f==='Crédito' ? TX.cred : null; }
   window.AURE_PAGINFO = function(total){
-    var agora = window.AURE_MODO==='total' ? total : total/2, f = window.AURE_PAG, cart = f==='Débito'||f==='Crédito', tx = taxa(f), t = (cart && tx) ? Math.round(agora*tx)/100 : 0;
+    var agora = window.AURE_MODO==='total' ? total : total/2, f = window.AURE_PAG, cart = f==='Cartão', tx = null, t = 0;
     return {modo:window.AURE_MODO, pag:f, agora:agora, taxaPct:cart?tx:null, taxa:t, cartao:cart};
   };
   window.AURE_PAGTXT = function(total){
-    var i = window.AURE_PAGINFO(total||0), f = i.pag ? (i.pag==='Pix'?'no Pix':'no '+i.pag.toLowerCase()) : '';
+    var i = window.AURE_PAGINFO(total||0), f = i.pag ? (i.pag==='Pix'?'no Pix':'no cartão, pago pelo site') : '';
     var base = (i.modo==='total' ? 'Tudo de uma vez' : 'Sinal de 50% agora e o restante na retirada') + (f?' · '+f:'');
     if (!total) return base;
     var v = (i.modo==='total' ? 'Agora: ' : 'Sinal: ')+brl(i.agora);
-    if (i.cartao) v += i.taxaPct ? ' + taxa da maquininha '+String(i.taxaPct).replace('.',',')+'% ('+brl(i.taxa)+') = '+brl(i.agora+i.taxa) : ' + taxa da maquininha';
+    if (i.cartao) v += ' + taxa do cartão';
     return base+' · '+v;
   };
   function desenhaPag(){
     var box = document.getElementById('f-pag'); if (!box) return;
     if (window.AURE_PAG && PAGS.indexOf(window.AURE_PAG)<0) window.AURE_PAG = '';
-    box.innerHTML = PAGS.map(function(p){ return '<button type="button" data-pag="'+p+'" class="'+(window.AURE_PAG===p?'on':'')+'">'+p+'</button>'; }).join('');
+    box.innerHTML = PAGS.map(function(p){ return '<button type="button" data-pag="'+p+'" class="'+(window.AURE_PAG===p?'on':'')+'">'+(p==='Cartão'?'💳 Cartão (pagar aqui)':p)+'</button>'; }).join('');
     document.querySelectorAll('#f-modo [data-modo]').forEach(function(b){ b.classList.toggle('on', b.dataset.modo===window.AURE_MODO); });
     resumo();
   }
   function resumo(){ var r = document.getElementById('pag-res'); if (!r) return; var tot = (window.PEDIDO && window.PEDIDO.preco) || 0;
     var i = window.AURE_PAGINFO(tot), linhas = [];
-    if (tot){ linhas.push((i.modo==='total'?'Você paga agora: ':'Sinal agora: ')+brl(i.agora)+(i.cartao ? (i.taxaPct ? ' + taxa da maquininha ('+brl(i.taxa)+') = '+brl(i.agora+i.taxa) : ' + taxa da maquininha') : ''));
+    if (tot){ linhas.push((i.modo==='total'?'Você paga agora: ':'Sinal agora: ')+brl(i.agora)+(i.cartao ? ' + taxa do cartão' : ''));
       if (i.modo!=='total') linhas.push('Na retirada: '+brl(tot-i.agora)); }
-    if (i.cartao) linhas.push('No cartão, a taxa da maquininha é paga por você. Enviamos o link de pagamento.');
+    if (i.cartao) linhas.push('Você paga aqui mesmo, numa página segura da InfinitePay (crédito em até 12x). A taxa do cartão aparece na hora de pagar. Depois é só enviar o pedido no WhatsApp.');
     r.innerHTML = linhas.join('<br>');
   }
   window.AURE_PAG_RESUMO = resumo;
-  window.AURE_SET_PAGS = function(l, tx){ var m = []; (l||[]).forEach(function(x){ if (x==='Cartão'){ m.push('Débito','Crédito'); } else if (x!=='Dinheiro') m.push(x); }); if (m.length) PAGS = m.filter(function(v,i,a){ return a.indexOf(v)===i; }); if (tx) TX = {deb:tx.deb, cred:tx.cred}; desenhaPag(); };
+  window.AURE_SET_PAGS = function(l, tx){ var m = []; (l||[]).forEach(function(x){ if (x==='Cartão'||x==='Débito'||x==='Crédito'){ m.push('Cartão'); } else if (x!=='Dinheiro') m.push(x); }); if (m.length) PAGS = m.filter(function(v,i,a){ return a.indexOf(v)===i; }); if (tx) TX = {deb:tx.deb, cred:tx.cred}; desenhaPag(); };
   document.addEventListener('click', function(e){
     var b = e.target.closest && (e.target.closest('[data-pag]') || e.target.closest('[data-modo]')); if (!b) return; e.preventDefault(); e.stopPropagation();
     if (b.dataset.modo) window.AURE_MODO = b.dataset.modo; else window.AURE_PAG = window.AURE_PAG===b.dataset.pag ? '' : b.dataset.pag;
     desenhaPag(); var n = document.getElementById('f-nome'); if (n) n.dispatchEvent(new Event('input'));
   }, true);
   desenhaPag();
+})();
+</script>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search); if (!q.get('pago')) return;
+  var dados = {order_nsu:q.get('order_nsu')||'', transaction_nsu:q.get('transaction_nsu')||'', slug:q.get('slug')||'', receipt_url:q.get('receipt_url')||'', capture_method:q.get('capture_method')||''};
+  var pend = {}; try{ pend = JSON.parse(localStorage.getItem('aure-pagto')||'{}'); }catch(e){}
+  var F = window.AURE_FIREBASE || {};
+  if (dados.transaction_nsu && F.projectId){
+    var s = function(v){ return {stringValue:String(v||'').slice(0,300)}; }, id = dados.transaction_nsu.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100);
+    fetch('https://firestore.googleapis.com/v1/projects/'+F.projectId+'/databases/(default)/documents/pagamentos?documentId='+id+'&key='+F.apiKey,
+      {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fields:{order_nsu:s(dados.order_nsu), transaction_nsu:s(dados.transaction_nsu), slug:s(dados.slug), receipt_url:s(dados.receipt_url), capture_method:s(dados.capture_method), origem:s('retorno'), criado:s(new Date().toISOString())}})}).catch(function(){});
+  }
+  var msg = (pend.msg && pend.id === dados.order_nsu ? pend.msg : 'Olá, Aure! Acabei de pagar meu pedido pelo site'+(pend.cod?' (código '+pend.cod+')':'')+'.')
+    + '\n\n💳 Pago pelo site'+(dados.capture_method==='pix'?' (Pix)':dados.capture_method?' (cartão)':'')+(dados.receipt_url?'\nComprovante: '+dados.receipt_url:'');
+  var whats = (document.getElementById('pedir')||{}).href || '';
+  var num = (whats.match(/wa\.me\/(\d+)/)||[])[1] || '5527981462361';
+  var el = document.createElement('div');
+  el.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,4,8,.82);backdrop-filter:blur(6px)';
+  el.innerHTML = '<div style="max-width:420px;width:100%;background:linear-gradient(160deg,#5a0f1c,#3b0a14);border:1px solid rgba(221,178,120,.5);border-radius:28px;padding:30px 26px;text-align:center;color:#fbefe3;font-family:inherit">'
+    + '<div style="font-size:42px">✅</div><div style="font-family:Cormorant Garamond,serif;font-style:italic;font-size:32px;margin:6px 0 8px">Pagamento feito!</div>'
+    + '<p style="font-size:15px;line-height:1.5;opacity:.85;margin:0 0 20px">Falta só um passo: envie o pedido pra gente no WhatsApp pra confirmar a retirada.</p>'
+    + '<a id="pg-wa" style="display:block;padding:16px;border-radius:999px;background:linear-gradient(150deg,#f1d3a0,#c99556);color:#3b0a14;font-weight:600;text-decoration:none">Enviar pedido no WhatsApp →</a>'
+    + (dados.receipt_url ? '<a href="'+dados.receipt_url.replace(/"/g,'')+'" target="_blank" rel="noopener" style="display:block;margin-top:14px;color:#e8c58e;font-size:14px">Ver comprovante</a>' : '') + '</div>';
+  document.body.appendChild(el);
+  document.getElementById('pg-wa').href = 'https://wa.me/'+num+'?text='+encodeURIComponent(msg);
+  document.getElementById('pg-wa').addEventListener('click', function(){ try{ localStorage.removeItem('aure-pagto'); }catch(e){} });
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
 })();
 </script>
 </body></html>
