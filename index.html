@@ -285,6 +285,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
 .gchip.on{background:var(--ouro-grad);color:var(--vinho-fundo);border-color:transparent;transform:translateY(-1px)}
 .gchip.on::before{content:"✓ "}
 .gchip[data-ord]:not([data-ord=""])::after{content:" · " attr(data-ord);font-size:12px;opacity:.85}
+.sq-l{display:flex;flex-direction:column;gap:8px}.sq-r{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(233,197,154,.25);border-radius:18px;padding:8px 8px 8px 16px;transition:all .3s var(--ease)}.sq-r.on{border-color:var(--ouro-claro);background:rgba(233,197,154,.1)}.sq-r span{color:#FFF6EC;font-size:15px}.sq-b{display:flex;align-items:center;gap:6px}.sq-b button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(233,197,154,.45);background:transparent;color:#FFF6EC;font-size:19px;line-height:1}.sq-b button:disabled{opacity:.3}.sq-b b{min-width:26px;text-align:center;color:#FFF6EC;font-weight:500;font-size:16px}
 .mix-obs{font-size:12.5px;color:#C9AFA0;margin-top:12px;line-height:1.5}
 .op.monte-op{border-style:dashed;border-color:rgba(233,197,154,.6)}
 .sbi.monte-it{border-top:1px dashed rgba(154,106,63,.5)}
@@ -378,8 +379,9 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
         <div class="qtd" id="qtd"><button data-d="-1" aria-label="Menos">−</button><b id="qn">12</b><button data-d="1" aria-label="Mais">+</button><span style="color:var(--suave);font-size:14px">chocolates · valor confirmado no WhatsApp</span></div></div>
       <div class="grupo"><span class="rotulo">3 · Chocolate</span><div class="opcoes" id="g-c"><button class="op" data-c="40">Meio amargo 40%<small>Equilibrado e cremoso</small></button><button class="op" data-c="75">Amargo 75%<small>Intenso, muito cacau</small></button><button class="op" data-c="br">Branco<small>Doce, cremoso e suave</small></button><button class="op" data-c="mx" id="op-mx">Misto<small id="op-mx-s">Metade de cada chocolate</small></button></div>
         <div id="c2" class="mix"><div class="mix-cab"><span id="c2-t">Escolha os 2 chocolates</span><small id="c2-n"></small></div><div class="gchips"><button class="gchip" data-c2="40">Meio amargo 40%</button><button class="gchip" data-c2="75">Amargo 75%</button><button class="gchip" data-c2="br">Branco</button></div><p class="mix-obs" id="c2-obs">Metade da caixa em cada chocolate. O preço segue o chocolate mais nobre.</p></div></div>
-      <div class="grupo"><span class="rotulo">4 · Sabor</span><div class="opcoes" id="g-s"><button class="op sab" data-s="Clássica">Clássica<small>Castanha de caju, amêndoa e uva passa</small></button><button class="op sab" data-s="Avelã">Avelã<small>Avelã e nozes</small></button><button class="op sab" data-s="Tropical">Tropical<small>Coco, damasco e castanha de caju</small></button><button class="op sab" data-s="Noir">Noir<small>Amêndoa e blueberry</small></button><button class="op sab" data-s="Brasil">Brasil<small>Castanha-do-pará e goji berry</small></button><button class="op sab" data-s="Pistache">Pistache<small>Pistache, castanha-do-pará e blueberry</small></button><button class="op sab" data-s="Dourada">Dourada<small>Damasco e castanha de caju</small></button><button class="op sab" data-s="Mediterrânea">Mediterrânea<small>Uva passa, pistache e nozes</small></button><button class="op sab" data-s="Sortida">Sortida<small>Um chocolate de cada sabor da casa</small></button><button class="op sab" data-s="Meio a meio" id="op-mm">Meio a meio<small id="op-mm-s">Dois sabores na mesma caixa</small></button><button class="op sab monte-op" data-s="Monte o seu">✦ Monte o seu<small>Você escolhe os grãos</small></button></div>
+      <div class="grupo"><span class="rotulo">4 · Sabor</span><div class="opcoes" id="g-s"><button class="op sab" data-s="Clássica">Clássica<small>Castanha de caju, amêndoa e uva passa</small></button><button class="op sab" data-s="Avelã">Avelã<small>Avelã e nozes</small></button><button class="op sab" data-s="Tropical">Tropical<small>Coco, damasco e castanha de caju</small></button><button class="op sab" data-s="Noir">Noir<small>Amêndoa e blueberry</small></button><button class="op sab" data-s="Brasil">Brasil<small>Castanha-do-pará e goji berry</small></button><button class="op sab" data-s="Pistache">Pistache<small>Pistache, castanha-do-pará e blueberry</small></button><button class="op sab" data-s="Dourada">Dourada<small>Damasco e castanha de caju</small></button><button class="op sab" data-s="Mediterrânea">Mediterrânea<small>Uva passa, pistache e nozes</small></button><button class="op sab" data-s="Sortida">Sortida<small>Um chocolate de cada sabor da casa</small></button><button class="op sab" data-s="Meio a meio" id="op-mm">Meio a meio<small id="op-mm-s">Dois sabores na mesma caixa</small></button><button class="op sab" data-s="Do seu jeito" id="op-sq">Do seu jeito<small>Você escolhe quantos de cada sabor</small></button><button class="op sab monte-op" data-s="Monte o seu">✦ Monte o seu<small>Você escolhe os grãos</small></button></div>
         <div id="s2" class="mix"><div class="mix-cab"><span id="s2-t">Escolha os 2 sabores</span><small id="s2-n"></small></div><div class="gchips"><button class="gchip" data-s2="Clássica">Clássica</button><button class="gchip" data-s2="Avelã">Avelã</button><button class="gchip" data-s2="Tropical">Tropical</button><button class="gchip" data-s2="Noir">Noir</button><button class="gchip" data-s2="Brasil">Brasil</button><button class="gchip" data-s2="Pistache">Pistache</button><button class="gchip" data-s2="Dourada">Dourada</button><button class="gchip" data-s2="Mediterrânea">Mediterrânea</button></div><p class="mix-obs" id="s2-obs">Metade da caixa de cada sabor. O preço segue o sabor mais caro.</p></div>
+        <div id="sq" class="mix"><div class="mix-cab"><span>Quantos de cada sabor?</span><small id="sq-n"></small></div><div class="sq-l"><div class="sq-r" data-sqr="Clássica"><span>Clássica</span><div class="sq-b"><button type="button" data-sq="Clássica" data-sqd="-1" aria-label="Menos Clássica">−</button><b>0</b><button type="button" data-sq="Clássica" data-sqd="1" aria-label="Mais Clássica">+</button></div></div><div class="sq-r" data-sqr="Avelã"><span>Avelã</span><div class="sq-b"><button type="button" data-sq="Avelã" data-sqd="-1" aria-label="Menos Avelã">−</button><b>0</b><button type="button" data-sq="Avelã" data-sqd="1" aria-label="Mais Avelã">+</button></div></div><div class="sq-r" data-sqr="Tropical"><span>Tropical</span><div class="sq-b"><button type="button" data-sq="Tropical" data-sqd="-1" aria-label="Menos Tropical">−</button><b>0</b><button type="button" data-sq="Tropical" data-sqd="1" aria-label="Mais Tropical">+</button></div></div><div class="sq-r" data-sqr="Noir"><span>Noir</span><div class="sq-b"><button type="button" data-sq="Noir" data-sqd="-1" aria-label="Menos Noir">−</button><b>0</b><button type="button" data-sq="Noir" data-sqd="1" aria-label="Mais Noir">+</button></div></div><div class="sq-r" data-sqr="Brasil"><span>Brasil</span><div class="sq-b"><button type="button" data-sq="Brasil" data-sqd="-1" aria-label="Menos Brasil">−</button><b>0</b><button type="button" data-sq="Brasil" data-sqd="1" aria-label="Mais Brasil">+</button></div></div><div class="sq-r" data-sqr="Pistache"><span>Pistache</span><div class="sq-b"><button type="button" data-sq="Pistache" data-sqd="-1" aria-label="Menos Pistache">−</button><b>0</b><button type="button" data-sq="Pistache" data-sqd="1" aria-label="Mais Pistache">+</button></div></div><div class="sq-r" data-sqr="Dourada"><span>Dourada</span><div class="sq-b"><button type="button" data-sq="Dourada" data-sqd="-1" aria-label="Menos Dourada">−</button><b>0</b><button type="button" data-sq="Dourada" data-sqd="1" aria-label="Mais Dourada">+</button></div></div><div class="sq-r" data-sqr="Mediterrânea"><span>Mediterrânea</span><div class="sq-b"><button type="button" data-sq="Mediterrânea" data-sqd="-1" aria-label="Menos Mediterrânea">−</button><b>0</b><button type="button" data-sq="Mediterrânea" data-sqd="1" aria-label="Mais Mediterrânea">+</button></div></div></div><p class="mix-obs" id="sq-obs">Distribua os chocolates da caixa entre os sabores que quiser. O preço é a média dos sabores escolhidos.</p></div>
         <div id="mix" class="mix"><div class="mix-cab"><span>Escolha os grãos</span><small id="mix-n">Escolha até 4</small></div><div class="gchips"><button class="gchip" data-g="Amendoim">Amendoim</button><button class="gchip" data-g="Castanha de caju">Castanha de caju</button><button class="gchip" data-g="Amêndoa">Amêndoa</button><button class="gchip" data-g="Avelã">Avelã</button><button class="gchip" data-g="Castanha-do-pará">Castanha-do-pará</button><button class="gchip" data-g="Nozes">Nozes</button><button class="gchip" data-g="Pistache">Pistache</button><button class="gchip" data-g="Damasco">Damasco</button><button class="gchip" data-g="Blueberry">Blueberry</button><button class="gchip" data-g="Goji berry">Goji berry</button><button class="gchip" data-g="Uva passa">Uva passa</button><button class="gchip" data-g="Coco">Coco</button></div><p class="mix-obs">Os grãos escolhidos vão em todas as peças da caixa. Grãos mais nobres, como pistache e blueberry, deixam a caixa um pouco mais cara.</p></div></div>
     </div>
     <aside class="recibo" aria-live="polite">
@@ -478,7 +480,7 @@ void main(){
   var MIX = {graos:{'Amendoim':22.78,'Castanha de caju':102.8,'Amêndoa':108.63,'Avelã':156.3,'Castanha-do-pará':102.83,'Nozes':81.47,'Pistache':300.77,'Damasco':126.1,'Blueberry':172.66,'Goji berry':75.66,'Uva passa':56.16,'Coco':86.3},
     choc:{'40':99,'75':185.93,'br':150}, mk:2, mo:{q:20/21,b:20/21,t:2.75},
     q:{4:1.91,6:4.88,10:3.09}, b:{4:5.58,6:3.09,10:4.09}, t:{1:.17,2:5.58}, peB:.08};
-  st.mix = [];
+  st.mix = []; st.sq = {};
   function up90(v){ var f = Math.floor(v+1e-9); return (v <= f+0.9+1e-9) ? f+0.9 : f+1.9; }
   function precoMix(){
     if (st.q==='+' || !st.mix.length) return null;
@@ -490,6 +492,9 @@ void main(){
   }
   function chocs(){ return st.c==='mx' ? st.c2.slice() : [st.c]; }
   function sabs(){ return st.s==='Meio a meio' ? st.s2.slice() : [st.s]; }
+  function totQ(){ return st.q==='+' ? st.n : st.q; }
+  function somaSq(){ var t=0; for (var k in st.sq) t += st.sq[k]; return t; }
+  function listaSq(){ return Object.keys(st.sq).filter(function(k){ return st.sq[k]>0; }).map(function(k){ return st.sq[k]+' '+k; }); }
   function dupla(){ return st.f==='t' && st.q===2; }
   function preco(){
     if (st.c==='mx' && st.c2.length<2) return null;
@@ -497,16 +502,18 @@ void main(){
     var cs = chocs(), m = 0, c0 = st.c;
     if (st.s==='Monte o seu'){ cs.forEach(function(c){ st.c = c; var v = precoMix(); if (v) m = Math.max(m,v); }); st.c = c0; return m || null; }
     if (st.q==='+') return null;
+    if (st.s==='Do seu jeito'){ if (somaSq()!==st.q) return null; cs.forEach(function(c){ var v = 0, ok = true; for (var k in st.sq){ if (!st.sq[k]) continue; var pp = D.p[k+'|'+st.f+st.q+'|'+c]; if (!pp){ ok = false; break; } v += pp*st.sq[k]/st.q; } if (ok){ v = up90(v-0.0001); m = Math.max(m, Math.round(v*100)/100); } }); return m || null; }
     sabs().forEach(function(s){ cs.forEach(function(c){ var v = D.p[s+'|'+st.f+st.q+'|'+c]; if (v) m = Math.max(m,v); }); });
     return m || null;
   }
   function chTxt(){ return st.c==='mx' ? (dupla() ? 'uma barra de cada: ' : 'misto: ') + st.c2.map(function(c){ return CHN[c]; }).join(' + ') : CHN[st.c]; }
   function sabTxt(){
     if (st.s==='Monte o seu') return 'Monte o seu ('+(st.mix.length?st.mix.join(', '):'grãos a combinar')+')';
+    if (st.s==='Do seu jeito') return 'Do seu jeito: '+(listaSq().join(', ')||'sabores a combinar');
     if (st.s==='Meio a meio') return (dupla() ? 'uma barra de cada: ' : 'meio a meio: ') + (st.s2.length ? st.s2.join(' + ') : 'sabores a combinar');
     return st.s;
   }
-  function incompleto(){ return (st.s==='Monte o seu' && !st.mix.length) || (st.s==='Meio a meio' && st.s2.length<2) || (st.c==='mx' && st.c2.length<2); }
+  function incompleto(){ return (st.s==='Do seu jeito' && somaSq()!==totQ()) || (st.s==='Monte o seu' && !st.mix.length) || (st.s==='Meio a meio' && st.s2.length<2) || (st.c==='mx' && st.c2.length<2); }
   var SAC = [], ADD = false, MAXI = 50, COD = (function(){ var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789', r=''; for (var i=0;i<4;i++) r += a[Math.floor(Math.random()*a.length)]; return r; })();
   window.AURE_COD = COD;
   function itemAtual(){
@@ -514,7 +521,7 @@ void main(){
     var tam = st.q==='+' ? st.n+' '+nome(st.f,2) : (st.f==='t' && st.q===1) ? '1 barra de 55 g' : st.q+' '+nome(st.f,st.q);
     var sab = sabTxt();
     if (dupla() && (st.c==='mx' || st.s==='Meio a meio')){ var cs = chocs(), ss = sabs(); sab = 'Barra 1: '+(ss[0]||'a combinar')+' em '+CHN[cs[0]]+' / Barra 2: '+(ss[1]||ss[0]||'a combinar')+' em '+CHN[cs[1]||cs[0]]; }
-    return {f:st.f, q:st.q, n:st.q==='+'?st.n:null, s:st.s, c:st.c, c2:st.c==='mx'?st.c2.slice():[], s2:st.s==='Meio a meio'?st.s2.slice():[], mix:mx?st.mix.slice():[], p:p||0, temP:!!p, tam:tam, sab:sab, ch:(dupla() && (st.c==='mx' || st.s==='Meio a meio')) ? '' : chTxt()};
+    return {f:st.f, q:st.q, n:st.q==='+'?st.n:null, s:st.s, c:st.c, c2:st.c==='mx'?st.c2.slice():[], s2:st.s==='Meio a meio'?st.s2.slice():[], sq:st.s==='Do seu jeito'?JSON.parse(JSON.stringify(st.sq)):null, mix:mx?st.mix.slice():[], p:p||0, temP:!!p, tam:tam, sab:sab, ch:(dupla() && (st.c==='mx' || st.s==='Meio a meio')) ? '' : chTxt()};
   }
   function itensPedido(){ return ADD ? SAC.slice() : SAC.concat([itemAtual()]); }
   function desenhaSacola(){
@@ -533,7 +540,7 @@ void main(){
     var pd = $('#pedir'); if (pd && !pd.dataset.enviando) pd.innerHTML = (window.AURE_PAG==='Cartão' ? 'Pagar com cartão' : (its.length>1 ? 'Pedir tudo ('+its.length+' itens) pelo WhatsApp' : 'Pedir pelo WhatsApp'))+' <span class="seta">→</span>';
   }
   function render(pulse){
-    if (st.f==='t'){ if (st.q!==1 && st.q!==2) st.q = (st.s==='Sortida' ? 2 : 1); if (st.q===1){ if (st.s==='Sortida' || st.s==='Meio a meio') st.s = 'Clássica'; if (st.c==='mx') st.c = '40'; } }
+    if (st.f==='t'){ if (st.q!==1 && st.q!==2) st.q = (st.s==='Sortida' ? 2 : 1); if (st.s==='Do seu jeito') st.s = 'Meio a meio'; if (st.q===1){ if (st.s==='Sortida' || st.s==='Meio a meio') st.s = 'Clássica'; if (st.c==='mx') st.c = '40'; } }
     else if (st.q===1 || st.q===2) st.q = 4;
     botoesQ();
     document.querySelectorAll('#g-fmt .op').forEach(function(b){ b.classList.toggle('on', b.dataset.f===st.f); });
@@ -546,6 +553,11 @@ void main(){
     $('#op-mx').style.display = um ? 'none' : ''; $('#op-mm').style.display = um ? 'none' : '';
     $('#op-mx-s').textContent = du ? 'Uma barra de cada chocolate' : 'Metade de cada chocolate';
     $('#op-mm-s').textContent = du ? 'Uma barra de cada sabor' : 'Dois sabores na mesma caixa';
+    $('#op-sq').style.display = st.f==='t' ? 'none' : '';
+    var sqo = st.s==='Do seu jeito', tq = totQ(), sm = somaSq();
+    $('#sq').style.display = sqo ? 'block' : 'none';
+    document.querySelectorAll('#sq .sq-r').forEach(function(r){ var k = r.dataset.sqr, n = st.sq[k]||0; r.classList.toggle('on', n>0); r.querySelector('b').textContent = n; r.querySelector('[data-sqd="-1"]').disabled = !n; r.querySelector('[data-sqd="1"]').disabled = sm>=tq; });
+    $('#sq-n').textContent = sm+' de '+tq+(sm<tq ? ' · faltam '+(tq-sm) : ' ✓');
     $('#c2').style.display = st.c==='mx' ? 'block' : 'none';
     document.querySelectorAll('#c2 .gchip').forEach(function(b){ var i = st.c2.indexOf(b.dataset.c2); b.classList.toggle('on', i>-1); b.setAttribute('data-ord', du && i>-1 ? 'Barra '+(i+1) : ''); });
     $('#c2-t').textContent = du ? 'Chocolate de cada barra' : 'Escolha os 2 chocolates';
@@ -561,11 +573,11 @@ void main(){
     $('#mix').style.display = mx ? 'block' : 'none';
     document.querySelectorAll('#mix .gchip').forEach(function(b){ b.classList.toggle('on', st.mix.indexOf(b.dataset.g)>-1); });
     $('#mix-n').textContent = st.mix.length ? st.mix.length+' de 4 escolhidos' : 'Escolha até 4';
-    var desc = mx ? (st.mix.length ? st.mix.join(', ') : 'escolha os grãos') : st.s==='Meio a meio' ? (st.s2.length ? st.s2.join(' + ') : 'escolha os 2 sabores') : ((st.f==='t' && st.s==='Sortida') ? 'uma barra de cada sabor, você escolhe os dois' : (D.s.find(function(x){ return x[0]===st.s; })||[,''])[1]);
+    var desc = sqo ? (listaSq().join(', ') || 'distribua os sabores') : mx ? (st.mix.length ? st.mix.join(', ') : 'escolha os grãos') : st.s==='Meio a meio' ? (st.s2.length ? st.s2.join(' + ') : 'escolha os 2 sabores') : ((st.f==='t' && st.s==='Sortida') ? 'uma barra de cada sabor, você escolhe os dois' : (D.s.find(function(x){ return x[0]===st.s; })||[,''])[1]);
     var v = $('#valor'); v.textContent = p ? brl(p) : (incompleto() ? 'R$ —' : 'Sob consulta');
     if (pulse){ v.classList.remove('pop'); void v.offsetWidth; v.classList.add('pop'); }
     $('#det').innerHTML = (st.f==='t'&&st.q===1?'':'Caixa com ')+'<b style="color:var(--texto);font-weight:400">'+tam+'</b>, sabor <b style="color:var(--texto);font-weight:400">'+st.s+'</b> ('+desc.toLowerCase()+'), chocolate '+ch+'.';
-    $('#sinal').innerHTML = (mx && !st.mix.length) ? 'Escolha pelo menos 1 grão pra ver o preço' : (st.s==='Meio a meio' && st.s2.length<2) ? 'Escolha os 2 sabores pra ver o preço' : (st.c==='mx' && st.c2.length<2) ? 'Escolha os 2 chocolates pra ver o preço' : p ? 'Sinal de 50% no Pix: <b>'+brl(p/2)+'</b> · o restante na retirada' : 'A gente confirma o valor pelo WhatsApp';
+    $('#sinal').innerHTML = (sqo && sm!==tq) ? 'Escolha '+tq+' chocolates entre os sabores pra ver o preço' : (mx && !st.mix.length) ? 'Escolha pelo menos 1 grão pra ver o preço' : (st.s==='Meio a meio' && st.s2.length<2) ? 'Escolha os 2 sabores pra ver o preço' : (st.c==='mx' && st.c2.length<2) ? 'Escolha os 2 chocolates pra ver o preço' : p ? 'Sinal de 50% no Pix: <b>'+brl(p/2)+'</b> · o restante na retirada' : 'A gente confirma o valor pelo WhatsApp';
     var nomeC = ($('#f-nome').value||'').trim(), dataC = ($('#f-data').value||'').trim(), horaC = ($('#f-hora').value||'').trim(), pres = $('#f-pres').checked, telC = ($('#f-tel').value||'').trim(), cartC = ($('#f-cart').value||'').trim();
     $('#l-cart').style.display = pres ? '' : 'none';
     var fmtData = dataC ? dataC.split('-').reverse().join('/') : '';
@@ -595,10 +607,11 @@ void main(){
     if (d.c2){ var j = st.c2.indexOf(d.c2); if (j>-1) st.c2.splice(j,1); else { if (st.c2.length>=2) st.c2.shift(); st.c2.push(d.c2); } mudou = true; }
     if (d.s2){ var k = st.s2.indexOf(d.s2); if (k>-1) st.s2.splice(k,1); else { if (st.s2.length>=2) st.s2.shift(); st.s2.push(d.s2); } mudou = true; }
     if (d.g){ var i = st.mix.indexOf(d.g); if (i>-1) st.mix.splice(i,1); else if (st.mix.length<4) st.mix.push(d.g); mudou = true; }
+    if (d.sq){ var cur = st.sq[d.sq]||0, nv = cur + (+d.sqd); if (nv>=0 && (+d.sqd<0 || somaSq()<totQ())) st.sq[d.sq] = nv; mudou = true; }
     if (d.d){ st.n = Math.max(11, st.n + (+d.d)); mudou = true; }
     if (d.sabor){ st.s = d.sabor; render(true); var alvo = $('#monte'); if (window.__lenis) window.__lenis.scrollTo(alvo,{duration:1.8}); else alvo.scrollIntoView({behavior:'smooth'}); return; }
     if (b.id==='tabela-bt'){ var t=$('#tabela'); t.classList.toggle('aberta'); b.textContent = t.classList.contains('aberta') ? 'Fechar tabela' : 'Ver tabela completa de preços'; if (window.ScrollTrigger) ScrollTrigger.refresh(); return; }
-    if (mudou){ ADD = false; render(true); }
+    if (mudou){ var lim = totQ(); while (somaSq()>lim){ var ks = Object.keys(st.sq).filter(function(k){ return st.sq[k]>0; }); st.sq[ks[ks.length-1]]--; } ADD = false; render(true); }
   });
   render(false);
   ['f-nome','f-tel','f-data','f-hora','f-pres','f-cart'].forEach(function(id){ var el=document.getElementById(id); el.addEventListener('input',function(){render(false);}); el.addEventListener('change',function(){render(false);}); });
@@ -796,7 +809,7 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
           var tam = I.f==='t' ? (n===1?'1 barra 55 g':'Caixa 2 barras 55 g') : 'Caixa '+n+' '+(I.f==='q'?'quadradinhos':'barrinhas');
           var chN = I.c==='mx' ? 'misto ('+(I.c2||[]).map(function(c){ return CN[c]; }).join(' + ')+')' : CN[I.c];
           var nm = (I.f==='t' && n===2 && (I.c==='mx' || I.s==='Meio a meio')) ? tam+' · '+I.sab : tam+' · '+I.sab+' · '+chN;
-          return {tipo:'cx', nome: nm, qtd:1, preco:I.p||0, custo:0, f:I.f, q:I.q, n:I.n, s:I.s, c:I.c, c2:I.c2||[], s2:I.s2||[], mix:I.mix}; });
+          return {tipo:'cx', nome: nm, qtd:1, preco:I.p||0, custo:0, f:I.f, q:I.q, n:I.n, s:I.s, c:I.c, c2:I.c2||[], s2:I.s2||[], sq:I.sq||null, mix:I.mix}; });
         if (!itens.length) return ok(false);
         var totalP = Math.round(itens.reduce(function(a,i){ return a+(i.preco||0); },0)*100)/100;
         var doc = {cliente:(P.cliente||'Cliente do cardápio').slice(0,80), tel:String(P.tel||'').slice(0,20), presente:!!P.presente, cartao:String(P.cartao||'').slice(0,140), entrega:P.entrega||'', hora:P.hora||'',
