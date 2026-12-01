@@ -585,9 +585,12 @@ const conferindo = new Set();
 async function conferirPagto(pid, d){
   if(conferindo.has(pid)) return; conferindo.add(pid);
   try{
-    const r = await fetch('/api/verificar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:d.order_nsu, transaction_nsu:d.transaction_nsu, slug:d.slug})});
+    const mp = /^mp-\d+$/.test(String(d.transaction_nsu||pid));
+    const r = mp ? await fetch('/api/pix?id='+String(d.transaction_nsu||pid).slice(3), {cache:'no-store'})
+                 : await fetch('/api/verificar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:d.order_nsu, transaction_nsu:d.transaction_nsu, slug:d.slug})});
     const j = await r.json().catch(()=>({}));
     if(!j.ok || !j.paid){ return; }
+    if(mp && j.ref && j.ref!==d.order_nsu){ return; }
     const id = d.order_nsu, e = S.enc[id] || S.pend[id];
     if(!e){ await db.collection('pagamentos').doc(pid).set({verificado:true, semPedido:true}, {merge:true}); return; }
     const valor = Math.round((j.amount||0))/100;

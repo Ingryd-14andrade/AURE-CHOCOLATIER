@@ -843,13 +843,49 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
           ? (P.itens||[]).map(function(i){ return {description:(i.tam+' · '+i.sab).slice(0,110), quantity:1, price:Math.round((i.p||0)*100)}; })
           : [{description:'Sinal de 50% · pedido '+cod, quantity:1, price:Math.round(tot*50)}];
         try{ localStorage.setItem('aure-pagto', JSON.stringify({msg:decodeURIComponent((href.split('text=')[1]||'')), cod:cod, id:id, t:Date.now()})); }catch(x){}
-        fetch('/api/pagar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, items:its, metodo:(window.AURE_PAG==='Pix'?'pix':'cartao'), customer:{name:P.cliente||'', phone_number:P.tel||''}})})
-          .then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok && j.url) window.location.href = j.url; else falha(); }, function(){ falha(); });
+        var infinite = function(){ fetch('/api/pagar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, items:its, metodo:(window.AURE_PAG==='Pix'?'pix':'cartao'), customer:{name:P.cliente||'', phone_number:P.tel||''}})})
+          .then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok && j.url) window.location.href = j.url; else falha(); }, function(){ falha(); }); };
+        if (window.AURE_PAG !== 'Pix') return infinite();
+        var valor = window.AURE_MODO === 'total' ? tot : Math.round(tot*50)/100;
+        fetch('/api/pix', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, valor:valor, nome:P.cliente||'', descricao:(window.AURE_MODO==='total'?'Pedido ':'Sinal 50% · pedido ')+cod+' · Aure Chocolatier'})})
+          .then(function(r){ return r.json(); }).then(function(j){
+            if (j && j.ok && j.qr){ a.innerHTML = txt; delete a.dataset.enviando; pixTela(j, id); }
+            else if (j && j.semMP) infinite(); else falha('Não conseguimos gerar o Pix agora. Tente de novo em instantes.');
+          }, function(){ falha(); });
       });
       return;
     }
     salvarNoApp().then(function(){ a.innerHTML = txt; delete a.dataset.enviando; window.location.href = href; });
   }, true);
+  function pixTela(j, pedido){
+    var brl = function(v){ return 'R$ '+v.toFixed(2).replace('.',','); };
+    var el = document.createElement('div'); el.id = 'pix-tela';
+    el.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,4,8,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)';
+    el.innerHTML = '<div style="max-width:400px;width:100%;max-height:100%;overflow:auto;background:linear-gradient(160deg,#5a0f1c,#3b0a14);border:1px solid rgba(221,178,120,.45);border-radius:30px;padding:26px 22px 22px;text-align:center;color:#fbefe3;font-family:inherit">'
+      + '<div style="font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#e8c58e">Pague com Pix</div>'
+      + '<div style="font-family:Cormorant Garamond,serif;font-size:42px;line-height:1.1;margin:6px 0 14px">'+brl(j.valor)+'</div>'
+      + '<button type="button" id="pix-cp" style="width:100%;border:0;border-radius:999px;padding:17px;font:inherit;font-size:16.5px;font-weight:600;color:#3b0a14;background:linear-gradient(150deg,#f1d3a0,#c99556);cursor:pointer">Copiar código Pix</button>'
+      + '<p style="font-size:13.5px;line-height:1.5;opacity:.8;margin:12px 4px 0">Abra o app do seu banco, escolha <b>Pix copia e cola</b> e cole. O valor já vem certinho.</p>'
+      + (j.img ? '<details style="margin-top:14px"><summary style="cursor:pointer;color:#e8c58e;font-size:14px;list-style:none">Prefere ler o QR code? Toque aqui</summary><img alt="QR code do Pix" src="data:image/png;base64,'+j.img+'" style="display:block;width:190px;height:190px;margin:12px auto 0;background:#fff;padding:8px;border-radius:16px"></details>' : '')
+      + '<div id="pix-st" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;padding:13px;border-radius:18px;background:rgba(233,197,154,.09);font-size:14px"><span style="width:9px;height:9px;border-radius:50%;background:#e8c58e;animation:pixp 1.2s infinite"></span>Esperando o pagamento…</div>'
+      + '<p style="font-size:12px;opacity:.6;margin:10px 0 0">Assim que o Pix cair, esta tela muda sozinha. Não precisa mandar comprovante.</p>'
+      + '<button type="button" id="pix-x" style="margin-top:14px;background:none;border:0;color:#e8c58e;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline">Voltar ao pedido</button></div>'
+      + '<style>@keyframes pixp{0%,100%{opacity:.25}50%{opacity:1}}</style>';
+    document.body.appendChild(el);
+    var bt = document.getElementById('pix-cp');
+    bt.addEventListener('click', function(){
+      var ok = function(){ bt.textContent = 'Copiado ✓ agora é só colar no banco'; bt.style.background = '#E9F3DF'; setTimeout(function(){ bt.textContent = 'Copiar código Pix'; bt.style.background = 'linear-gradient(150deg,#f1d3a0,#c99556)'; }, 5000); };
+      var velho = function(){ var t = document.createElement('textarea'); t.value = j.qr; t.setAttribute('readonly',''); t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99999); try{ document.execCommand('copy'); ok(); }catch(x){} document.body.removeChild(t); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(j.qr).then(ok, velho); else velho();
+    });
+    var fim = false, t0 = Date.now();
+    var checa = function(){ if (fim) return; fetch('/api/pix?id='+j.id, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(c){
+      if (c && c.paid && !fim){ fim = true; location.href = '/?pago=1&order_nsu='+encodeURIComponent(pedido)+'&transaction_nsu=mp-'+j.id+'&capture_method=pix'; }
+    }, function(){}); };
+    var iv = setInterval(function(){ if (Date.now()-t0 > 31*60000){ clearInterval(iv); var st = document.getElementById('pix-st'); if (st) st.textContent = 'Esse Pix expirou. Volte e gere outro.'; return; } checa(); }, 4000);
+    var vis = function(){ if (!document.hidden) checa(); }; document.addEventListener('visibilitychange', vis);
+    document.getElementById('pix-x').addEventListener('click', function(){ fim = true; clearInterval(iv); document.removeEventListener('visibilitychange', vis); el.remove(); });
+  }
 
 </script>
 <script>
@@ -886,7 +922,7 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
     if (!window.AURE_ONLINE()){ r.innerHTML = 'Esse pedido tem item com valor a combinar, então o pagamento a gente acerta pelo WhatsApp.'; return; }
     var como = i.cartao ? 'no cartão' : (i.pag==='Pix' ? 'no Pix' : '');
     var h = 'Agora: <b>'+brl(i.agora)+'</b> '+como + (i.modo!=='total' ? ' · na retirada: '+brl(tot-i.agora) : '');
-    h += i.cartao ? '<small>Abre uma página segura da InfinitePay pra você pagar. A taxa do cartão aparece lá.</small>' : '<small>Gera um Pix copia e cola numa página segura da InfinitePay. Não precisa mandar comprovante.</small>';
+    h += i.cartao ? '<small>Abre uma página segura da InfinitePay pra você pagar. A taxa do cartão aparece lá.</small>' : '<small>O Pix copia e cola aparece aqui mesmo, já com o valor. Não precisa mandar comprovante.</small>';
     r.innerHTML = h;
   }
   window.AURE_PAG_RESUMO = resumo;
