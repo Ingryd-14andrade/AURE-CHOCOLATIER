@@ -843,7 +843,7 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
           ? (P.itens||[]).map(function(i){ return {description:(i.tam+' · '+i.sab).slice(0,110), quantity:1, price:Math.round((i.p||0)*100)}; })
           : [{description:'Sinal de 50% · pedido '+cod, quantity:1, price:Math.round(tot*50)}];
         try{ localStorage.setItem('aure-pagto', JSON.stringify({msg:decodeURIComponent((href.split('text=')[1]||'')), cod:cod, id:id, t:Date.now()})); }catch(x){}
-        fetch('/api/pagar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, items:its, customer:{name:P.cliente||'', phone_number:P.tel||''}})})
+        fetch('/api/pagar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, items:its, metodo:(window.AURE_PAG==='Pix'?'pix':'cartao'), customer:{name:P.cliente||'', phone_number:P.tel||''}})})
           .then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok && j.url) window.location.href = j.url; else falha(); }, function(){ falha(); });
       });
       return;

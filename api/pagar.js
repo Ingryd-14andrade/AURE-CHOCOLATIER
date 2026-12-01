@@ -19,12 +19,22 @@ module.exports = async (req, res) => {
     const c = b.customer || {};
     const cust = {};
     if (c.name) cust.name = String(c.name).slice(0, 80);
-    if (c.phone_number) cust.phone_number = String(c.phone_number).replace(/\D/g, '').slice(0, 13);
+    if (c.phone_number) { let d = String(c.phone_number).replace(/\D/g, ''); if (d.length === 10 || d.length === 11) d = '55' + d; if (d.length >= 12 && d.length <= 13) cust.phone_number = '+' + d; }
+    if (c.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) cust.email = String(c.email).slice(0, 120);
     if (Object.keys(cust).length) corpo.customer = cust;
     const headers = { 'Content-Type': 'application/json' };
-    if (process.env.INFINITEPAY_API_KEY) headers['X-Api-Key'] = process.env.INFINITEPAY_API_KEY;
-    const r = await fetch('https://api.checkout.infinitepay.io/links', { method: 'POST', headers, body: JSON.stringify(corpo) });
-    const j = await r.json().catch(() => ({}));
+    const chave = process.env.INFINITEPAY_API_KEY;
+    if (chave) headers['X-Api-Key'] = chave;
+    const envia = body => fetch('https://api.checkout.infinitepay.io/links', { method: 'POST', headers, body: JSON.stringify(body) });
+    let r, j;
+    if (chave) { // com a chave: sem endereço de entrega e só o meio escolhido
+      const opt = { require_delivery_address: false };
+      if (b.metodo === 'pix') opt.payment_methods_enabled = ['pix'];
+      if (b.metodo === 'cartao') opt.payment_methods_enabled = ['credit_card'];
+      r = await envia({ ...corpo, options: opt }); j = await r.json().catch(() => ({}));
+      if (!r.ok || !(j.url || j.link)) { r = await envia({ ...corpo, options: { require_delivery_address: false } }); j = await r.json().catch(() => ({})); }
+    }
+    if (!r || !r.ok || !(j.url || j.link || (j.data && (j.data.url || j.data.link)))) { r = await envia(corpo); j = await r.json().catch(() => ({})); }
     const url = j.url || j.link || (j.data && (j.data.url || j.data.link));
     if (!r.ok || !url) return res.status(502).json({ ok: false, erro: j.message || 'Falha ao gerar o link' });
     return res.status(200).json({ ok: true, url });
