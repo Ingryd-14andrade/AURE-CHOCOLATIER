@@ -13,11 +13,12 @@ async function consulta(tok, id) {
   const val = Number(pg.paid_amount || pg.amount || o.total_paid_amount || o.total_amount || 0);
   return { ok: true, paid: !!pago, status: o.status || '', ref: o.external_reference || '',
     amount: Math.round(Number(o.total_amount || pg.amount || 0) * 100), paid_amount: Math.round(val * 100),
-    installments: 1, capture_method: 'pix' };
+    installments: (pg.payment_method && pg.payment_method.installments) || 1,
+    capture_method: (pg.payment_method && /card/.test(pg.payment_method.type || '')) ? 'credit_card' : 'pix' };
 }
 async function anota(c, id) { // grava o aviso; o painel confere de novo antes de dar baixa
   const doc = 'mp-' + String(id).replace(/[^a-zA-Z0-9]/g, '');
-  const fields = { order_nsu: s(c.ref), transaction_nsu: s(doc), slug: s(''), receipt_url: s(''), capture_method: s('pix'),
+  const fields = { order_nsu: s(c.ref), transaction_nsu: s(doc), slug: s(''), receipt_url: s(''), capture_method: s(c.capture_method),
     amount: n(c.amount), paid_amount: n(c.paid_amount), origem: s('mp'), criado: s(new Date().toISOString()) };
   await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/pagamentos?documentId=${doc}&key=${KEY}`,
     { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) }).catch(() => {});

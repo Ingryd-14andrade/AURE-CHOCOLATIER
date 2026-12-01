@@ -845,7 +845,8 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
         try{ localStorage.setItem('aure-pagto', JSON.stringify({msg:decodeURIComponent((href.split('text=')[1]||'')), cod:cod, id:id, t:Date.now()})); }catch(x){}
         var infinite = function(){ fetch('/api/pagar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, items:its, metodo:(window.AURE_PAG==='Pix'?'pix':'cartao'), customer:{name:P.cliente||'', phone_number:P.tel||''}})})
           .then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok && j.url) window.location.href = j.url; else falha(); }, function(){ falha(); }); };
-        if (window.AURE_PAG !== 'Pix') return infinite();
+        var valorC = window.AURE_MODO === 'total' ? tot : Math.round(tot*50)/100;
+        if (window.AURE_PAG !== 'Pix'){ a.innerHTML = txt; delete a.dataset.enviando; return cartaoTela(valorC, id, infinite); }
         var valor = window.AURE_MODO === 'total' ? tot : Math.round(tot*50)/100;
         fetch('/api/pix', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, valor:valor, nome:P.cliente||'', descricao:(window.AURE_MODO==='total'?'Pedido ':'Sinal 50% · pedido ')+cod+' · Aure Chocolatier'})})
           .then(function(r){ return r.json(); }).then(function(j){
@@ -857,6 +858,45 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
     }
     salvarNoApp().then(function(){ a.innerHTML = txt; delete a.dataset.enviando; window.location.href = href; });
   }, true);
+  var MP_PK = 'APP_USR-ccbbbd60-cec4-453e-b15a-bdf9bc27ed1c', mpSdk = null;
+  function carregaMP(){ return new Promise(function(ok, erro){ if (window.MercadoPago) return ok();
+    if (!mpSdk){ mpSdk = document.createElement('script'); mpSdk.src = 'https://sdk.mercadopago.com/js/v2'; document.head.appendChild(mpSdk); }
+    mpSdk.addEventListener('load', function(){ ok(); }); mpSdk.addEventListener('error', function(){ erro(); }); setTimeout(function(){ if (!window.MercadoPago) erro(); }, 12000); }); }
+  function cartaoTela(valor, pedido, plano){
+    var brl = function(v){ return 'R$ '+v.toFixed(2).replace('.',','); };
+    var el = document.createElement('div'); el.id = 'card-tela';
+    el.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:18px 14px;overflow:auto;background:rgba(20,4,8,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)';
+    el.innerHTML = '<div style="max-width:440px;width:100%;margin:auto;background:linear-gradient(160deg,#5a0f1c,#3b0a14);border:1px solid rgba(221,178,120,.45);border-radius:30px;padding:24px 16px 18px;color:#fbefe3;font-family:inherit">'
+      + '<div style="text-align:center;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#e8c58e">Pague com cartão</div>'
+      + '<div style="text-align:center;font-family:Cormorant Garamond,serif;font-size:40px;line-height:1.1;margin:6px 0 4px">'+brl(valor)+'</div>'
+      + '<p style="text-align:center;font-size:12.5px;opacity:.7;margin:0 0 12px">Ambiente seguro do Mercado Pago · seus dados não ficam com a gente</p>'
+      + '<div id="card-brick" style="min-height:120px"><p style="text-align:center;opacity:.7;font-size:14px;padding:30px 0">Carregando…</p></div>'
+      + '<p id="card-msg" style="display:none;margin:12px 4px 0;padding:12px 14px;border-radius:16px;background:rgba(255,120,120,.12);font-size:14px;line-height:1.45"></p>'
+      + '<button type="button" id="card-x" style="display:block;margin:14px auto 0;background:none;border:0;color:#e8c58e;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline">Voltar ao pedido</button></div>';
+    document.body.appendChild(el);
+    var ctrl = null, fecha = function(){ try{ ctrl && ctrl.unmount(); }catch(x){} el.remove(); };
+    document.getElementById('card-x').addEventListener('click', fecha);
+    var msg = function(t){ var m = document.getElementById('card-msg'); m.textContent = t; m.style.display = t ? 'block' : 'none'; };
+    carregaMP().then(function(){
+      var mp = new window.MercadoPago(MP_PK, {locale:'pt-BR'});
+      return mp.bricks().create('cardPayment', 'card-brick', {
+        initialization: {amount: valor},
+        customization: {paymentMethods: {maxInstallments: 12}, visual: {style: {theme: 'dark', customVariables: {baseColor:'#e8c58e', formBackgroundColor:'#3b0a14', borderRadiusLarge:'22px', borderRadiusMedium:'16px', borderRadiusSmall:'12px'}}}},
+        callbacks: {
+          onReady: function(){},
+          onError: function(e){ if (e && e.type === 'critical') msg('Não conseguimos abrir o pagamento agora. Tente de novo ou use o Pix.'); },
+          onSubmit: function(form){ msg(''); return new Promise(function(ok, falhou){
+            fetch('/api/cartao', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:pedido, valor:valor, form:form})})
+              .then(function(r){ return r.json(); }).then(function(j){
+                if (j && j.paid){ ok(); location.href = '/?pago=1&order_nsu='+encodeURIComponent(pedido)+'&transaction_nsu=mp-'+j.id+'&capture_method=credit_card'; }
+                else if (j && j.semMP){ ok(); fecha(); plano(); }
+                else { msg((j && j.erro) || 'O pagamento não foi aprovado.'); falhou(); }
+              }, function(){ msg('Falha de conexão. Tente de novo.'); falhou(); });
+          }); }
+        }
+      }).then(function(c){ ctrl = c; });
+    }).catch(function(){ fecha(); plano(); });
+  }
   function pixTela(j, pedido){
     var brl = function(v){ return 'R$ '+v.toFixed(2).replace('.',','); };
     var el = document.createElement('div'); el.id = 'pix-tela';
@@ -922,7 +962,7 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
     if (!window.AURE_ONLINE()){ r.innerHTML = 'Esse pedido tem item com valor a combinar, então o pagamento a gente acerta pelo WhatsApp.'; return; }
     var como = i.cartao ? 'no cartão' : (i.pag==='Pix' ? 'no Pix' : '');
     var h = 'Agora: <b>'+brl(i.agora)+'</b> '+como + (i.modo!=='total' ? ' · na retirada: '+brl(tot-i.agora) : '');
-    h += i.cartao ? '<small>Abre uma página segura da InfinitePay pra você pagar. A taxa do cartão aparece lá.</small>' : '<small>O Pix copia e cola aparece aqui mesmo, já com o valor. Não precisa mandar comprovante.</small>';
+    h += i.cartao ? '<small>Você digita o cartão aqui mesmo, num formulário seguro do Mercado Pago. Crédito em até 12x.</small>' : '<small>O Pix copia e cola aparece aqui mesmo, já com o valor. Não precisa mandar comprovante.</small>';
     r.innerHTML = h;
   }
   window.AURE_PAG_RESUMO = resumo;
