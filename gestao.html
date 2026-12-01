@@ -593,7 +593,8 @@ async function conferirPagto(pid, d){
     if(mp && j.ref && j.ref!==d.order_nsu){ return; }
     const id = d.order_nsu, e = S.enc[id] || S.pend[id];
     if(!e){ await db.collection('pagamentos').doc(pid).set({verificado:true, semPedido:true}, {merge:true}); return; }
-    const valor = Math.round((j.amount||0))/100;
+    const bruto = Math.round((j.amount||0))/100, txC = Number(S.cfg.taxaCred)||0;
+    const valor = (j.capture_method!=='pix' && mp && txC>0 && txC<30) ? Math.round(bruto*(1-txC/100)*100)/100 : bruto; // tira a taxa que o cliente pagou
     const pg = {valor, pagoCliente:Math.round((j.paid_amount||0))/100, metodo:j.capture_method==='pix'?'Pix (site)':'Cartão (site)', parcelas:j.installments||1, comprovante:d.receipt_url||'', nsu:d.transaction_nsu, em:new Date().toISOString()};
     let n = {...clone(e), sinal:Math.round(((e.sinal||0)+valor)*100)/100, pagoOnline:pg, pag:pg.metodo, visto:false};
     if(n.aguardandoZap){ n.aguardandoZap = false; n.chegouZap = new Date().toISOString(); n.num = n.num || proxNum(); try{ n.clienteId = await upsertCli(n); }catch(x){} }
@@ -1633,7 +1634,7 @@ function vCfg(){
     <label>Formas de pagamento aceitas</label><div class="pills">${['Pix','Débito','Crédito','Dinheiro'].map(p=>`<button class="pill ${pags.includes(p)?'on':''}" data-act="c-pag" data-k="${p}">${pags.includes(p)?'✓ ':''}${p}</button>`).join('')}</div>
     <div class="note" style="margin-top:6px">No cardápio aparecem Pix, Débito e Crédito. Dinheiro fica só pra combinar na retirada.</div>
     <label for="c-tdeb">Taxa da maquininha no débito (%) · cobrada do cliente</label><input id="c-tdeb" inputmode="decimal" value="${c.taxaDeb ?? ''}" placeholder="Ex.: 1,99">
-    <label for="c-tcred">Taxa da maquininha no crédito (%) · cobrada do cliente</label><input id="c-tcred" inputmode="decimal" value="${c.taxaCred ?? ''}" placeholder="Ex.: 4,99">
+    <label for="c-tcred">Taxa do cartão no site (%) · somada no valor que o cliente paga</label><input id="c-tcred" inputmode="decimal" value="${c.taxaCred ?? ''}" placeholder="Ex.: 4,99">
     <button class="btn p" data-act="cfg-salvar" style="margin-top:16px">SALVAR CONFIGURAÇÕES</button></div>
   ${(()=>{ const [st,txt] = pushStatus(); return `<div class="bx"><h3>Notificação no celular</h3><p>${txt}</p>${st==='pode'?'<button class="btn p" data-act="push">🔔 ATIVAR NOTIFICAÇÕES NESTE APARELHO</button>':st==='on'?'<button class="btn" data-act="push">ATIVAR DE NOVO</button>':''}</div>`; })()}
   <div class="bx"><h3>Aviso de pedido novo</h3><p>Quando chega pedido do cardápio, o app toca um sininho, vibra e mostra o aviso. Deixe o app aberto (pode ser em outra aba) para ouvir.</p>

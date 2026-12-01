@@ -846,7 +846,7 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
         var infinite = function(){ fetch('/api/pagar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, items:its, metodo:(window.AURE_PAG==='Pix'?'pix':'cartao'), customer:{name:P.cliente||'', phone_number:P.tel||''}})})
           .then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok && j.url) window.location.href = j.url; else falha(); }, function(){ falha(); }); };
         var valorC = window.AURE_MODO === 'total' ? tot : Math.round(tot*50)/100;
-        if (window.AURE_PAG !== 'Pix'){ a.innerHTML = txt; delete a.dataset.enviando; return cartaoTela(valorC, id, infinite); }
+        if (window.AURE_PAG !== 'Pix'){ a.innerHTML = txt; delete a.dataset.enviando; return cartaoTela(window.AURE_COMTAXA ? window.AURE_COMTAXA(valorC) : valorC, id, infinite); }
         var valor = window.AURE_MODO === 'total' ? tot : Math.round(tot*50)/100;
         fetch('/api/pix', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:id, valor:valor, nome:P.cliente||'', descricao:(window.AURE_MODO==='total'?'Pedido ':'Sinal 50% · pedido ')+cod+' · Aure Chocolatier'})})
           .then(function(r){ return r.json(); }).then(function(j){
@@ -938,6 +938,7 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
     var agora = window.AURE_MODO==='total' ? total : total/2, f = window.AURE_PAG, cart = f==='Cartão', tx = null, t = 0;
     return {modo:window.AURE_MODO, pag:f, agora:agora, taxaPct:cart?tx:null, taxa:t, cartao:cart};
   };
+  window.AURE_COMTAXA = function(v){ var t = Number(TX && TX.cred) || 0; return (t > 0 && t < 30) ? Math.ceil(v/(1-t/100)*100)/100 : v; };
   window.AURE_ONLINE = function(){ var P = window.PEDIDO || {}; return (window.AURE_PAG==='Pix' || window.AURE_PAG==='Cartão') && (P.preco||0) > 0 && !(P.itens||[]).some(function(i){ return !i.temP; }); };
   window.AURE_PAGTXT = function(total){
     var i = window.AURE_PAGINFO(total||0), f = i.pag ? (i.pag==='Pix'?'no Pix, pago pelo site':'no cartão, pago pelo site') : '';
@@ -961,7 +962,8 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
     if (!tot){ r.innerHTML = ''; return; }
     if (!window.AURE_ONLINE()){ r.innerHTML = 'Esse pedido tem item com valor a combinar, então o pagamento a gente acerta pelo WhatsApp.'; return; }
     var como = i.cartao ? 'no cartão' : (i.pag==='Pix' ? 'no Pix' : '');
-    var h = 'Agora: <b>'+brl(i.agora)+'</b> '+como + (i.modo!=='total' ? ' · na retirada: '+brl(tot-i.agora) : '');
+    var agoraV = i.cartao ? window.AURE_COMTAXA(i.agora) : i.agora;
+    var h = 'Agora: <b>'+brl(agoraV)+'</b> '+como + (i.cartao && agoraV>i.agora ? ' (com a taxa do cartão)' : '') + (i.modo!=='total' ? ' · na retirada: '+brl(tot-i.agora) : '');
     h += i.cartao ? '<small>Você digita o cartão aqui mesmo, num formulário seguro do Mercado Pago. Crédito em até 12x.</small>' : '<small>O Pix copia e cola aparece aqui mesmo, já com o valor. Não precisa mandar comprovante.</small>';
     r.innerHTML = h;
   }
