@@ -272,7 +272,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
 .dados input:not([type=checkbox]){font:inherit;font-size:16px;color:#FFF6EC;background:rgba(255,240,225,.08);border:1px solid rgba(233,197,154,.4);border-radius:16px;padding:13px 16px;outline:none;color-scheme:dark}
 .dados input:focus{border-color:var(--ouro-claro);box-shadow:0 0 0 3px rgba(233,197,154,.18)}
 .dados .d2{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
-.pagw{display:flex;flex-direction:column;gap:8px;margin-top:2px}.pag-t{font-size:13px;color:#E4CDBE;letter-spacing:.02em}.pag-op{display:flex;flex-wrap:wrap;gap:8px}.pag-op button{border:1px solid rgba(201,147,90,.5);background:transparent;color:#FFF6EC;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14.5px;cursor:pointer;transition:background .3s}.pag-op button.on{background:linear-gradient(150deg,#f1d3a0,#c99556);color:#3b0a14;border-color:transparent}.pag-obs{color:#b9998a;font-size:12.5px}
+.pagw{display:flex;flex-direction:column;gap:12px;margin-top:6px}.pg-st{display:flex;align-items:center;gap:10px;font-size:15px;color:#F3E4CF;margin-top:4px}.pg-n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;background:rgba(233,197,154,.16);color:var(--ouro-claro)}.pg-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pg-g button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:15px 14px 14px;border-radius:22px;border:1px solid rgba(233,197,154,.22);background:rgba(255,240,225,.035);color:#FFF6EC;font-family:inherit;cursor:pointer;transition:all .3s var(--ease);-webkit-tap-highlight-color:transparent}.pg-g button:active{transform:scale(.97)}.pg-g button.on{border-color:var(--ouro-claro);background:rgba(233,197,154,.13);box-shadow:0 8px 24px -14px rgba(233,197,154,.6)}.pg-g button::after{content:"";position:absolute;top:13px;right:13px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(233,197,154,.35);transition:all .3s}.pg-g button.on::after{border-color:transparent;background:var(--ouro-claro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A0A10' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}.pg-g b{font-weight:500;font-size:15.5px}.pg-g em{font-style:normal;font-family:var(--f-titulo);font-size:25px;line-height:1.1;color:var(--ouro-claro)}.pg-g small{font-size:12px;color:#C9AFA0;line-height:1.35}.pg-g svg{width:24px;height:24px;color:var(--ouro-claro);margin-bottom:4px}.pg-res{border-radius:18px;background:rgba(233,197,154,.08);padding:13px 15px;font-size:14px;line-height:1.5;color:#F3E4CF}.pg-res:empty{display:none}.pg-res small{display:block;font-size:12px;color:#C9AFA0;margin-top:3px}
 .dados .ck{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:#FFF6EC}
 .dados .ck input{width:20px;height:20px;accent-color:#C9935A}
 .dados small{font-size:12.5px;color:#C9AFA0}
@@ -398,8 +398,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
         <div class="d2"><label>Data de retirada<input id="f-data" type="date"></label><label>Horário<input id="f-hora" type="time"></label></div>
         <label class="ck"><input id="f-pres" type="checkbox"> É para presente</label>
         <label id="l-cart" style="display:none">Mensagem do cartão<input id="f-cart" maxlength="140" placeholder="Ex.: Feliz aniversário, mãe!"></label>
-        <div class="pagw"><span class="pag-t">Como prefere pagar?</span><div class="pag-op" id="f-modo"><button type="button" data-modo="sinal" class="on">50% agora e o resto na retirada</button><button type="button" data-modo="total">Tudo de uma vez</button></div><div class="pag-op" id="f-pag"></div><small class="pag-obs" id="pag-res"></small></div>
-        <small>Pode deixar em branco e completar no WhatsApp.</small>
+        <div class="pagw"><div class="pg-st"><span class="pg-n">1</span>Quanto você paga agora?</div><div class="pg-g" id="f-modo"><button type="button" data-modo="sinal" class="on"><b>Metade</b><em id="pm-s">50%</em><small>o resto na retirada</small></button><button type="button" data-modo="total"><b>Tudo</b><em id="pm-t">100%</em><small>já fica pago</small></button></div><div class="pg-st"><span class="pg-n">2</span>Como quer pagar?</div><div class="pg-g" id="f-pag"></div><div class="pg-res" id="pag-res"></div></div>
       </div>
       <a class="btn magnetico" id="pedir" data-cursor="PEDIR" href="#">Pedir pelo WhatsApp <span class="seta">→</span></a>
     </aside>
@@ -856,7 +855,7 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
 <script>
 (function(){
   var PAGS = ['Pix','Cartão'], TX = {deb:null, cred:null};
-  window.AURE_MODO = 'sinal'; window.AURE_PAG = '';
+  window.AURE_MODO = 'sinal'; window.AURE_PAG = 'Pix';
   function brl(v){ return 'R$ '+v.toFixed(2).replace('.',','); }
   function taxa(f){ return f==='Débito' ? TX.deb : f==='Crédito' ? TX.cred : null; }
   window.AURE_PAGINFO = function(total){
@@ -874,22 +873,25 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
   function desenhaPag(){
     var box = document.getElementById('f-pag'); if (!box) return;
     if (window.AURE_PAG && PAGS.indexOf(window.AURE_PAG)<0) window.AURE_PAG = '';
-    box.innerHTML = PAGS.map(function(p){ return '<button type="button" data-pag="'+p+'" class="'+(window.AURE_PAG===p?'on':'')+'">'+(p==='Cartão'?'💳 Cartão (pagar aqui)':p)+'</button>'; }).join('');
+    var IC = {'Pix': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8l3.6 3.6-3.6 3.6-3.6-3.6zM12 14l3.6 3.6-3.6 3.6-3.6-3.6zM6.4 8.4L10 12l-3.6 3.6L2.8 12zM17.6 8.4l3.6 3.6-3.6 3.6L14 12z"/></svg>', 'Cartão': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.8" y="5.5" width="18.4" height="13" rx="3"/><path d="M2.8 10h18.4M6.5 14.8h3.5"/></svg>'}, SUB = {'Pix':'chave no WhatsApp', 'Cartão':'aqui no site, até 12x'};
+    box.innerHTML = PAGS.map(function(p){ return '<button type="button" data-pag="'+p+'" class="'+(window.AURE_PAG===p?'on':'')+'">'+(IC[p]||'')+'<b>'+p+'</b><small>'+(SUB[p]||'')+'</small></button>'; }).join('');
     document.querySelectorAll('#f-modo [data-modo]').forEach(function(b){ b.classList.toggle('on', b.dataset.modo===window.AURE_MODO); });
     resumo();
   }
   function resumo(){ var r = document.getElementById('pag-res'); if (!r) return; var tot = (window.PEDIDO && window.PEDIDO.preco) || 0;
-    var i = window.AURE_PAGINFO(tot), linhas = [];
-    if (tot){ linhas.push((i.modo==='total'?'Você paga agora: ':'Sinal agora: ')+brl(i.agora)+(i.cartao ? ' + taxa do cartão' : ''));
-      if (i.modo!=='total') linhas.push('Na retirada: '+brl(tot-i.agora)); }
-    if (i.cartao) linhas.push('Você paga aqui mesmo, numa página segura da InfinitePay (crédito em até 12x). A taxa do cartão aparece na hora de pagar. Depois é só enviar o pedido no WhatsApp.');
-    r.innerHTML = linhas.join('<br>');
+    var i = window.AURE_PAGINFO(tot), ps = document.getElementById('pm-s'), pt = document.getElementById('pm-t');
+    if (ps) ps.textContent = tot ? brl(tot/2) : '50%'; if (pt) pt.textContent = tot ? brl(tot) : '100%';
+    if (!tot){ r.innerHTML = i.cartao ? 'Você paga com cartão aqui no site, numa página segura da InfinitePay.' : ''; return; }
+    var como = i.cartao ? 'no cartão' : (i.pag==='Pix' ? 'no Pix' : '');
+    var h = 'Agora: <b>'+brl(i.agora)+'</b> '+como + (i.modo!=='total' ? ' · na retirada: '+brl(tot-i.agora) : '');
+    if (i.cartao) h += '<small>Você paga numa página segura da InfinitePay. A taxa do cartão aparece lá.</small>';
+    r.innerHTML = h;
   }
   window.AURE_PAG_RESUMO = resumo;
   window.AURE_SET_PAGS = function(l, tx){ var m = []; (l||[]).forEach(function(x){ if (x==='Cartão'||x==='Débito'||x==='Crédito'){ m.push('Cartão'); } else if (x!=='Dinheiro') m.push(x); }); if (m.length) PAGS = m.filter(function(v,i,a){ return a.indexOf(v)===i; }); if (tx) TX = {deb:tx.deb, cred:tx.cred}; desenhaPag(); };
   document.addEventListener('click', function(e){
     var b = e.target.closest && (e.target.closest('[data-pag]') || e.target.closest('[data-modo]')); if (!b) return; e.preventDefault(); e.stopPropagation();
-    if (b.dataset.modo) window.AURE_MODO = b.dataset.modo; else window.AURE_PAG = window.AURE_PAG===b.dataset.pag ? '' : b.dataset.pag;
+    if (b.dataset.modo) window.AURE_MODO = b.dataset.modo; else window.AURE_PAG = b.dataset.pag;
     desenhaPag(); var n = document.getElementById('f-nome'); if (n) n.dispatchEvent(new Event('input'));
   }, true);
   desenhaPag();
