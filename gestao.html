@@ -585,7 +585,7 @@ const conferindo = new Set();
 async function conferirPagto(pid, d){
   if(conferindo.has(pid)) return; conferindo.add(pid);
   try{
-    const mp = /^mp-\d+$/.test(String(d.transaction_nsu||pid));
+    const mp = /^mp-[A-Za-z0-9]+$/.test(String(d.transaction_nsu||pid));
     const r = mp ? await fetch('/api/pix?id='+String(d.transaction_nsu||pid).slice(3), {cache:'no-store'})
                  : await fetch('/api/verificar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_nsu:d.order_nsu, transaction_nsu:d.transaction_nsu, slug:d.slug})});
     const j = await r.json().catch(()=>({}));
