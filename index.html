@@ -536,7 +536,7 @@ void main(){
     }
     $('#add-cx').disabled = SAC.length >= MAXI;
     $('#add-cx').textContent = SAC.length >= MAXI ? 'Máximo de '+MAXI+' itens por pedido' : (SAC.length ? '+ Adicionar à sacola e escolher mais uma' : '+ Adicionar à sacola e escolher outra');
-    var pd = $('#pedir'); if (pd && !pd.dataset.enviando) pd.innerHTML = (window.AURE_PAG==='Cartão' ? 'Pagar com cartão' : (its.length>1 ? 'Pedir tudo ('+its.length+' itens) pelo WhatsApp' : 'Pedir pelo WhatsApp'))+' <span class="seta">→</span>';
+    var pd = $('#pedir'); if (pd && !pd.dataset.enviando) pd.innerHTML = (window.AURE_ONLINE && window.AURE_ONLINE() ? (window.AURE_PAG==='Pix' ? 'Pagar com Pix' : 'Pagar com cartão') : (its.length>1 ? 'Pedir tudo ('+its.length+' itens) pelo WhatsApp' : 'Pedir pelo WhatsApp'))+' <span class="seta">→</span>';
   }
   function render(pulse){
     if (st.f==='t'){ if (st.q!==1 && st.q!==2) st.q = (st.s==='Sortida' ? 2 : 1); if (st.s==='Do seu jeito') st.s = 'Meio a meio'; if (st.q===1){ if (st.s==='Sortida' || st.s==='Meio a meio') st.s = 'Clássica'; if (st.c==='mx') st.c = '40'; } }
@@ -832,12 +832,12 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
     tf.style.boxShadow = '';
     a.dataset.enviando = '1';
     var href = a.href, txt = a.innerHTML; a.innerHTML = 'Enviando pedido…';
-    if (window.AURE_PAG === 'Cartão'){ a.innerHTML = 'Preparando o pagamento…';
+    if (window.AURE_ONLINE && window.AURE_ONLINE()){ a.innerHTML = 'Preparando o pagamento…';
       window.AURE_DOCID = '';
       salvarNoApp().then(function(ok){
         var P = window.PEDIDO || {}, tot = P.preco || 0, cod = window.AURE_COD || '', id = window.AURE_DOCID;
-        var falha = function(m){ a.innerHTML = txt; delete a.dataset.enviando; alert(m || 'Não conseguimos abrir o pagamento agora. Escolha Pix ou tente de novo.'); };
-        if (!tot || (P.itens||[]).some(function(i){ return !i.temP; })) return falha('Esse pedido tem item com valor a confirmar. Escolha Pix pra combinar pelo WhatsApp.');
+        var falha = function(m){ a.innerHTML = txt; delete a.dataset.enviando; alert(m || 'Não conseguimos abrir o pagamento agora. Tente de novo em instantes.'); };
+        if (!tot || (P.itens||[]).some(function(i){ return !i.temP; })) return falha('Esse pedido tem item com valor a confirmar. O pagamento fica pelo WhatsApp.');
         if (!ok || !id) return falha();
         var its = window.AURE_MODO === 'total'
           ? (P.itens||[]).map(function(i){ return {description:(i.tam+' · '+i.sab).slice(0,110), quantity:1, price:Math.round((i.p||0)*100)}; })
@@ -862,8 +862,9 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
     var agora = window.AURE_MODO==='total' ? total : total/2, f = window.AURE_PAG, cart = f==='Cartão', tx = null, t = 0;
     return {modo:window.AURE_MODO, pag:f, agora:agora, taxaPct:cart?tx:null, taxa:t, cartao:cart};
   };
+  window.AURE_ONLINE = function(){ var P = window.PEDIDO || {}; return (window.AURE_PAG==='Pix' || window.AURE_PAG==='Cartão') && (P.preco||0) > 0 && !(P.itens||[]).some(function(i){ return !i.temP; }); };
   window.AURE_PAGTXT = function(total){
-    var i = window.AURE_PAGINFO(total||0), f = i.pag ? (i.pag==='Pix'?'no Pix':'no cartão, pago pelo site') : '';
+    var i = window.AURE_PAGINFO(total||0), f = i.pag ? (i.pag==='Pix'?'no Pix, pago pelo site':'no cartão, pago pelo site') : '';
     var base = (i.modo==='total' ? 'Tudo de uma vez' : 'Sinal de 50% agora e o restante na retirada') + (f?' · '+f:'');
     if (!total) return base;
     var v = (i.modo==='total' ? 'Agora: ' : 'Sinal: ')+brl(i.agora);
@@ -873,7 +874,7 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
   function desenhaPag(){
     var box = document.getElementById('f-pag'); if (!box) return;
     if (window.AURE_PAG && PAGS.indexOf(window.AURE_PAG)<0) window.AURE_PAG = '';
-    var IC = {'Pix': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8l3.6 3.6-3.6 3.6-3.6-3.6zM12 14l3.6 3.6-3.6 3.6-3.6-3.6zM6.4 8.4L10 12l-3.6 3.6L2.8 12zM17.6 8.4l3.6 3.6-3.6 3.6L14 12z"/></svg>', 'Cartão': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.8" y="5.5" width="18.4" height="13" rx="3"/><path d="M2.8 10h18.4M6.5 14.8h3.5"/></svg>'}, SUB = {'Pix':'chave no WhatsApp', 'Cartão':'aqui no site, até 12x'};
+    var IC = {'Pix': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8l3.6 3.6-3.6 3.6-3.6-3.6zM12 14l3.6 3.6-3.6 3.6-3.6-3.6zM6.4 8.4L10 12l-3.6 3.6L2.8 12zM17.6 8.4l3.6 3.6-3.6 3.6L14 12z"/></svg>', 'Cartão': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.8" y="5.5" width="18.4" height="13" rx="3"/><path d="M2.8 10h18.4M6.5 14.8h3.5"/></svg>'}, SUB = {'Pix':'copia e cola, cai na hora', 'Cartão':'crédito em até 12x'};
     box.innerHTML = PAGS.map(function(p){ return '<button type="button" data-pag="'+p+'" class="'+(window.AURE_PAG===p?'on':'')+'">'+(IC[p]||'')+'<b>'+p+'</b><small>'+(SUB[p]||'')+'</small></button>'; }).join('');
     document.querySelectorAll('#f-modo [data-modo]').forEach(function(b){ b.classList.toggle('on', b.dataset.modo===window.AURE_MODO); });
     resumo();
@@ -881,10 +882,11 @@ window.addEventListener('scroll',function(){var t=document.querySelector('.topo'
   function resumo(){ var r = document.getElementById('pag-res'); if (!r) return; var tot = (window.PEDIDO && window.PEDIDO.preco) || 0;
     var i = window.AURE_PAGINFO(tot), ps = document.getElementById('pm-s'), pt = document.getElementById('pm-t');
     if (ps) ps.textContent = tot ? brl(tot/2) : '50%'; if (pt) pt.textContent = tot ? brl(tot) : '100%';
-    if (!tot){ r.innerHTML = i.cartao ? 'Você paga com cartão aqui no site, numa página segura da InfinitePay.' : ''; return; }
+    if (!tot){ r.innerHTML = ''; return; }
+    if (!window.AURE_ONLINE()){ r.innerHTML = 'Esse pedido tem item com valor a combinar, então o pagamento a gente acerta pelo WhatsApp.'; return; }
     var como = i.cartao ? 'no cartão' : (i.pag==='Pix' ? 'no Pix' : '');
     var h = 'Agora: <b>'+brl(i.agora)+'</b> '+como + (i.modo!=='total' ? ' · na retirada: '+brl(tot-i.agora) : '');
-    if (i.cartao) h += '<small>Você paga numa página segura da InfinitePay. A taxa do cartão aparece lá.</small>';
+    h += i.cartao ? '<small>Abre uma página segura da InfinitePay pra você pagar. A taxa do cartão aparece lá.</small>' : '<small>Gera um Pix copia e cola numa página segura da InfinitePay. Não precisa mandar comprovante.</small>';
     r.innerHTML = h;
   }
   window.AURE_PAG_RESUMO = resumo;
