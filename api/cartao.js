@@ -3,14 +3,14 @@
 const MP = 'https://api.mercadopago.com/v1/orders';
 const MOTIVO = {
   insufficient_amount: 'O cartão não tem limite suficiente.',
-  bad_filled_card_data: 'Algum dado do cartão está errado. Confira e tente de novo.',
-  bad_filled_security_code: 'O código de segurança (CVV) está errado.',
-  bad_filled_date: 'A validade do cartão está errada.',
-  call_for_authorize: 'O banco pediu autorização. Ligue pro banco ou use outro cartão.',
-  card_disabled: 'Esse cartão está bloqueado. Fale com o banco ou use outro.',
+  bad_filled_card_data: 'Algum dado do cartão está incorreto. Confira e tente novamente.',
+  bad_filled_security_code: 'O código de segurança (CVV) está incorreto.',
+  bad_filled_date: 'A data de validade do cartão está incorreta.',
+  call_for_authorize: 'O banco solicitou autorização. Entre em contato com o banco ou use outro cartão.',
+  card_disabled: 'Este cartão está bloqueado. Entre em contato com o banco ou use outro cartão.',
   high_risk: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
-  max_attempts: 'Muitas tentativas com esse cartão. Use outro cartão ou o Pix.',
-  duplicated_payment: 'Esse pagamento já foi feito.'
+  max_attempts: 'Muitas tentativas com este cartão. Use outro cartão ou o Pix.',
+  duplicated_payment: 'Este pagamento já foi realizado.'
 };
 module.exports = async (req, res) => {
   const tok = process.env.MP_ACCESS_TOKEN;
