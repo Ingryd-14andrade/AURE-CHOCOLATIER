@@ -63,7 +63,9 @@ section{position:relative}
 .c1 .nome{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);text-align:center;pointer-events:none}
 .c1 .nome h1{font-family:var(--f-marca);font-weight:400;font-size:clamp(84px,25vw,420px);line-height:.9;letter-spacing:.02em;display:flex;justify-content:center;overflow:hidden;padding:0 0 .04em}
 .c1 .nome h1 span{display:inline-block;padding-top:.24em;background:var(--ouro-grad);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;will-change:transform}
-.c1 .nome .sub{font-family:var(--f-marca);font-size:clamp(10px,1.2vw,15px);letter-spacing:1.1em;padding-left:1.1em;color:var(--ouro-claro);margin-top:clamp(4px,1vw,14px)}
+.c1 .nome::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:190%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(22,4,6,.72),rgba(22,4,6,.45) 55%,transparent);z-index:-1;pointer-events:none}
+.c1 .nome h1{filter:drop-shadow(0 4px 18px rgba(10,2,3,.85))}
+.c1 .nome .sub{text-shadow:0 2px 12px rgba(10,2,3,.95);font-family:var(--f-marca);font-size:clamp(10px,1.2vw,15px);letter-spacing:1.1em;padding-left:1.1em;color:var(--ouro-claro);margin-top:clamp(4px,1vw,14px)}
 .c1 .base{position:absolute;left:var(--margem);right:var(--margem);bottom:clamp(28px,7vh,72px);display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
 .c1 .frase{font-family:var(--f-titulo);font-style:italic;font-weight:400;font-size:clamp(32px,3.6vw,50px);line-height:1.12;max-width:16ch}
 .c1 .frase .rotulo{display:block;font-style:normal;margin-bottom:16px;font-size:14px;letter-spacing:.14em;color:var(--ouro-claro);white-space:nowrap}
@@ -191,7 +193,9 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
 @media (max-width:760px){
   .topo .btn{display:none}
   .zap{display:block}
-  .c1 .nome{transform:translateY(-70%)}
+  .c1 .nome{top:31%;transform:translateY(-50%)}
+  .c1 .nome .sub{font-size:13px;letter-spacing:.8em;padding-left:.8em;margin-top:10px}
+  .zap .btn{font-size:17px;padding:18px 30px;gap:14px;font-weight:500}
   .c1 .base{flex-direction:column;align-items:flex-start}
   .c1 .acao{align-items:flex-start}
   .c1 .acao .btn{display:none}
