@@ -3,8 +3,16 @@
 <title>Aure Chocolatier · Cardápio</title>
 <style>
 @font-face{font-family:Cinzel;src:url(cinzel.ttf);font-weight:400 900;font-display:swap}
-@font-face{font-family:"Cormorant Garamond";src:url(cormorant.ttf);font-weight:300 700;font-display:swap}
-@font-face{font-family:"Cormorant Garamond";src:url(cormorant-italic.ttf);font-weight:300 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-r300.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-r400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-r500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-r600.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-i300.woff2) format("woff2");font-weight:300;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-i400.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-i500.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-i600.woff2) format("woff2");font-weight:600 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(bricolage-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Inter AS";src:url(inter-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Jost;src:url(jost.ttf);font-weight:100 900;font-display:swap}
 :root{
   --vinho:#4A0A12; --vinho-fundo:#1E0407; --vinho-medio:#2E070C; --vinho-claro:#6B1420;
@@ -68,9 +76,9 @@ section{position:relative}
 .c2{background:var(--vinho-fundo);padding:22vh var(--margem) 16vh}
 .c2 .rotulo{display:block;margin-bottom:5vh}
 .guia{list-style:none;padding:0;margin:26px auto 0;max-width:560px;display:flex;flex-direction:column;gap:12px;text-align:left}.guia li{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-radius:20px;background:rgba(255,240,225,.05);border:1px solid rgba(233,197,154,.18);font-size:16px;line-height:1.5;color:var(--texto)}.guia li b{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-titulo);font-weight:600;font-size:16px;color:#3B0A14;background:var(--ouro-grad,linear-gradient(150deg,#f1d3a0,#c99556))}.guia li em{font-style:normal;color:var(--ouro-claro)}
-.c2 .manifesto{font-family:var(--f-titulo);font-weight:300;font-size:clamp(34px,5.4vw,84px);line-height:1.08;letter-spacing:-.01em;max-width:18ch}
+.c2 .manifesto{font-family:Jost,sans-serif;font-weight:300;font-size:clamp(25px,3.4vw,50px);line-height:1.38;letter-spacing:.005em;max-width:24ch}
 .c2 .manifesto .p{opacity:.14}
-.c2 .manifesto em{font-style:italic;color:var(--ouro-claro)}
+.c2 .manifesto em{font-family:var(--f-titulo);font-style:italic;font-weight:500;font-size:1.12em;color:var(--ouro-claro);letter-spacing:0}
 .pilares{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px);margin-top:10vh;max-width:1200px}
 .pilar{border:1px solid rgba(233,197,154,.22);border-radius:28px;padding:30px 28px 32px;background:linear-gradient(160deg,rgba(255,240,225,.045),rgba(255,240,225,.01))}
 .pilar .pn{font-family:var(--f-titulo);font-style:italic;font-size:22px;color:var(--ouro)}
@@ -173,7 +181,15 @@ section{position:relative}
 .cuidados div{border:1px solid rgba(201,147,90,.22);border-radius:22px;padding:22px 24px;font-size:14.5px;line-height:1.6;color:var(--suave)}
 .cuidados b{display:block;font-family:var(--f-marca);font-weight:400;font-size:11px;letter-spacing:.3em;color:var(--ouro);margin-bottom:8px}
 .gigante{font-family:var(--f-marca);font-size:31vw;line-height:.78;padding-top:.22em;text-align:center;letter-spacing:.02em;margin-top:10vh;color:transparent;-webkit-text-stroke:1px rgba(233,197,154,.35);background:var(--ouro-grad);-webkit-background-clip:text;background-clip:text;user-select:none}
-footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);padding:26px var(--margem) 30px var(--margem);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;letter-spacing:.06em;color:var(--suave)}
+.assina{flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px;padding-top:22px;border-top:1px solid rgba(201,147,90,.12);text-decoration:none}
+.assina small{font-size:11px;letter-spacing:.12em;color:var(--suave);text-transform:uppercase}
+.etq{display:inline-flex;align-items:center;gap:10px;padding:9px 18px 9px 12px;border-radius:999px;background:#3A0A1E;border:1px solid #6E2A45;transition:transform .3s}
+.assina:hover .etq{transform:translateY(-2px)}
+.etq .ast{width:20px;height:20px}
+.etq b{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:17px;letter-spacing:-.03em;color:#FFF1EA;line-height:1}
+.etq b i{font-style:normal;color:#FFB38A}
+.etq em{font-style:normal;font-family:"Inter AS",sans-serif;font-weight:600;font-size:9.5px;letter-spacing:.14em;color:#D3A9B6;padding-left:10px;border-left:1px solid #6E2A45}
+footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);padding:26px var(--margem) 120px var(--margem);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;letter-spacing:.06em;color:var(--suave)}
 .zap{position:fixed;right:14px;bottom:16px;z-index:72;display:none}
 @media (max-width:760px){
   .topo .btn{display:none}
@@ -439,7 +455,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
   <div class="gigante" id="gigante" aria-hidden="true">AURE</div>
 </section>
 </main>
-<footer><span>AURE CHOCOLATIER · Chocolates finos feitos à mão</span><span>Vila Velha–ES · sob encomenda</span></footer>
+<footer><span>AURE CHOCOLATIER · Chocolates finos feitos à mão</span><span>Vila Velha–ES · sob encomenda</span><a class="assina" href="https://wa.me/5527998381406?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Aure%20Chocolatier%20e%20quero%20saber%20mais%20sobre%20a%20Andrade%20Studio." target="_blank" rel="noopener" aria-label="Site criado pela Andrade Studio"><small>Site criado por</small><span class="etq"><svg class="ast" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#FFB38A" stroke-width="1.6" stroke-linecap="round"><path d="M12 3.5v17"/><path d="M4.6 7.75l14.8 8.5"/><path d="M4.6 16.25l14.8-8.5"/></g></svg><b><i>Andrade</i> Studio</b><em>CRIAÇÃO DIGITAL</em></span></a></footer>
 <div class="zap"><a class="btn" href="#monte">Montar caixa <span class="seta">→</span></a></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
