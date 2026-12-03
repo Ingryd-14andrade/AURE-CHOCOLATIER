@@ -12,7 +12,6 @@
 @font-face{font-family:"Cormorant Garamond";src:url(cormorant-i500.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url(cormorant-i600.woff2) format("woff2");font-weight:600 700;font-style:italic;font-display:swap}
 @font-face{font-family:"Bricolage Grotesque";src:url(bricolage-800.woff2) format("woff2");font-weight:800;font-display:swap}
-@font-face{font-family:"Inter AS";src:url(inter-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Jost;src:url(jost.ttf);font-weight:100 900;font-display:swap}
 :root{
   --vinho:#4A0A12; --vinho-fundo:#1E0407; --vinho-medio:#2E070C; --vinho-claro:#6B1420;
@@ -66,11 +65,14 @@ section{position:relative}
 .c1 .nome h1 span{display:inline-block;padding-top:.24em;background:var(--ouro-grad);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;will-change:transform}
 .c1 .nome .sub{font-family:var(--f-marca);font-size:clamp(10px,1.2vw,15px);letter-spacing:1.1em;padding-left:1.1em;color:var(--ouro-claro);margin-top:clamp(4px,1vw,14px)}
 .c1 .base{position:absolute;left:var(--margem);right:var(--margem);bottom:clamp(28px,7vh,72px);display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
-.c1 .frase{font-family:var(--f-titulo);font-style:italic;font-weight:300;font-size:clamp(26px,3.2vw,44px);line-height:1.1;max-width:15ch}
-.c1 .frase .rotulo{display:block;font-style:normal;margin-bottom:14px}
+.c1 .frase{font-family:var(--f-titulo);font-style:italic;font-weight:400;font-size:clamp(32px,3.6vw,50px);line-height:1.12;max-width:16ch}
+.c1 .frase .rotulo{display:block;font-style:normal;margin-bottom:16px;font-size:14px;letter-spacing:.14em;color:var(--ouro-claro);white-space:nowrap}
 .c1 .acao{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
-.c1 .rolar{font-family:var(--f-marca);font-size:10px;letter-spacing:.4em;color:var(--suave);display:flex;align-items:center;gap:12px}
-.c1 .rolar i{display:block;width:44px;height:1px;background:var(--ouro);transform-origin:left;animation:linha 2.2s var(--ease) infinite}
+.c1 .rolar{font-family:Jost,sans-serif;font-size:15px;letter-spacing:.06em;color:var(--texto);display:inline-flex;align-items:center;gap:14px;text-decoration:none;padding:10px 10px 10px 22px;border-radius:999px;border:1px solid rgba(233,197,154,.4);background:rgba(20,3,4,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.c1 .rolar i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ouro-grad,linear-gradient(150deg,#f1d3a0,#c99556));color:#3B0A14;animation:desce 1.6s ease-in-out infinite}
+.c1 .rolar i svg{width:20px;height:20px}
+@keyframes desce{0%,100%{transform:translateY(-2px)}50%{transform:translateY(5px)}}
+
 @keyframes linha{0%{transform:scaleX(0)}50%{transform:scaleX(1);transform-origin:left}51%{transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
 /* CENA 2 */
 .c2{background:var(--vinho-fundo);padding:22vh var(--margem) 16vh}
@@ -181,14 +183,9 @@ section{position:relative}
 .cuidados div{border:1px solid rgba(201,147,90,.22);border-radius:22px;padding:22px 24px;font-size:14.5px;line-height:1.6;color:var(--suave)}
 .cuidados b{display:block;font-family:var(--f-marca);font-weight:400;font-size:11px;letter-spacing:.3em;color:var(--ouro);margin-bottom:8px}
 .gigante{font-family:var(--f-marca);font-size:31vw;line-height:.78;padding-top:.22em;text-align:center;letter-spacing:.02em;margin-top:10vh;color:transparent;-webkit-text-stroke:1px rgba(233,197,154,.35);background:var(--ouro-grad);-webkit-background-clip:text;background-clip:text;user-select:none}
-.assina{flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px;padding-top:22px;border-top:1px solid rgba(201,147,90,.12);text-decoration:none}
-.assina small{font-size:11px;letter-spacing:.12em;color:var(--suave);text-transform:uppercase}
-.etq{display:inline-flex;align-items:center;gap:10px;padding:9px 18px 9px 12px;border-radius:999px;background:#3A0A1E;border:1px solid #6E2A45;transition:transform .3s}
-.assina:hover .etq{transform:translateY(-2px)}
-.etq .ast{width:20px;height:20px}
-.etq b{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:17px;letter-spacing:-.03em;color:#FFF1EA;line-height:1}
-.etq b i{font-style:normal;color:#FFB38A}
-.etq em{font-style:normal;font-family:"Inter AS",sans-serif;font-weight:600;font-size:9.5px;letter-spacing:.14em;color:#D3A9B6;padding-left:10px;border-left:1px solid #6E2A45}
+.assina{display:inline-flex;align-items:center;gap:6px;color:var(--suave);text-decoration:none}
+.assina svg{width:12px;height:12px}
+.assina b{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.02em;color:var(--texto);font-size:13px}
 footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);padding:26px var(--margem) 120px var(--margem);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;letter-spacing:.06em;color:var(--suave)}
 .zap{position:fixed;right:14px;bottom:16px;z-index:72;display:none}
 @media (max-width:760px){
@@ -319,6 +316,9 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
 
 /* ajustes 24/11: topo com fundo, sabores em cartões vinho, configurador alinhado */
 .topo{transition:background .5s var(--ease),padding .5s var(--ease),box-shadow .5s}
+.topo,.zap{transition:opacity .5s var(--ease),transform .5s var(--ease)}
+body:not(.passou) .topo{opacity:0!important;transform:translateY(-100%);pointer-events:none}
+body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 .topo.solido{background:rgba(36,5,10,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-top:12px;padding-bottom:12px;box-shadow:0 10px 30px -20px rgba(0,0,0,.6)}
 .sbi,.sbi:last-child{background:var(--vinho);color:var(--creme);border:0;border-radius:28px;margin-top:14px;padding:28px 24px;overflow:hidden}
 .sbi .sn,.sbi .sp small,.sbi .gl{color:var(--ouro)}.sbi .sp{color:var(--ouro-claro)}
@@ -355,10 +355,10 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
   <div class="nome"><h1 aria-label="Aure"><span>A</span><span>U</span><span>R</span><span>E</span></h1><div class="sub">CHOCOLATIER</div></div>
   <div class="base">
     <p class="frase"><span class="rotulo">Cardápio · por encomenda</span>Chocolate nobre com castanhas e frutas, feito à mão.</p>
-    <div class="acao"><a class="btn magnetico" href="#monte" data-cursor="MONTAR">Montar minha caixa <span class="seta">→</span></a><div class="rolar"><i></i>ROLE PARA VER</div></div>
+    <div class="acao"><a class="btn magnetico" href="#monte" data-cursor="MONTAR">Montar minha caixa <span class="seta">→</span></a><a class="rolar" href="#sobre" id="rolar"><span>Role para conhecer a Aure</span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></i></a></div>
   </div>
 </section>
-<section class="c2" aria-label="Sobre">
+<section class="c2" id="sobre" aria-label="Sobre">
   <span class="rotulo">Sobre a Aure</span>
   <p class="manifesto" id="manifesto">A Aure existe para transformar chocolate em <em>afeto</em>: peças feitas à mão, uma a uma, <em>para os momentos que merecem ser lembrados.</em></p>
   <div class="pilares">
@@ -374,7 +374,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
 <section class="gal" aria-label="Do ateliê">
   <div class="gal-cab"><span class="rotulo">Do ateliê</span><h2 class="serif">Cada peça,<br><em>uma pequena joia.</em></h2></div>
   <div class="trio">
-    <figure class="inteira"><img src="b-fila.jpg" alt="Barrinhas de chocolate lado a lado sobre mármore"><figcaption><b>Barrinhas</b><span>≈ 20 g, embaladas uma a uma</span></figcaption></figure>
+    <figure class="inteira"><img src="b-fila.jpg" alt="Barrinhas de chocolate lado a lado sobre mármore"><figcaption><b>Barrinhas</b><span>≈ 20 g cada</span></figcaption></figure>
     <figure><img src="q-glow.jpg" alt="Quadradinhos de chocolate com castanhas e frutas sobre mármore" style="object-position:50% 55%"><figcaption><b>Quadradinhos</b><span>≈ 19 g cada</span></figcaption></figure>
     <figure><img src="tab-marm.jpg" alt="Dois tabletes de chocolate com frutas sobre mármore"><figcaption><b>Barras</b><span>55 g · inteiras</span></figcaption></figure>
   </div>
@@ -411,7 +411,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
   <div class="cab"><span class="rotulo">Monte sua caixa</span><h2 class="serif">O preço aparece<br><em>na hora.</em></h2><ol class="guia"><li><b>1</b><span>Toque nas opções para escolher formato, quantidade, chocolate e sabor.</span></li><li><b>2</b><span>Quer mais de um tipo, como barras e quadradinhos? Toque em <em>Adicionar à sacola</em> e monte o próximo.</span></li><li><b>3</b><span>Quando terminar, todos os itens seguem juntos em um único pedido.</span></li></ol></div>
   <div class="monte">
     <div>
-      <div class="grupo"><span class="rotulo">1 · Formato</span><div class="opcoes" id="g-fmt"><button class="op" data-f="q">Quadradinhos<small>≈ 19 g cada</small></button><button class="op" data-f="b">Barrinhas<small>≈ 20 g, embaladas uma a uma</small></button><button class="op" data-f="t">Barra 55 g<small>Tablete inteiro, com saquinho e etiqueta</small></button></div></div>
+      <div class="grupo"><span class="rotulo">1 · Formato</span><div class="opcoes" id="g-fmt"><button class="op" data-f="q">Quadradinhos<small>≈ 19 g cada</small></button><button class="op" data-f="b">Barrinhas<small>≈ 20 g cada</small></button><button class="op" data-f="t">Barra 55 g<small>Tablete inteiro, com saquinho e etiqueta</small></button></div></div>
       <div class="grupo"><span class="rotulo">2 · Quantidade</span><div class="opcoes" id="g-q"><button class="op num" data-q="4">4</button><button class="op num" data-q="6">6</button><button class="op num" data-q="10">10</button><button class="op num" data-q="+">+10</button></div>
         <div class="qtd" id="qtd"><button data-d="-1" aria-label="Menos">−</button><b id="qn">12</b><button data-d="1" aria-label="Mais">+</button><span style="color:var(--suave);font-size:14px">chocolates · valor confirmado pelo WhatsApp</span></div></div>
       <div class="grupo"><span class="rotulo">3 · Chocolate</span><div class="opcoes" id="g-c"><button class="op" data-c="40">Meio amargo 40%<small>Equilibrado e cremoso</small></button><button class="op" data-c="75">Amargo 75%<small>Intenso</small></button><button class="op" data-c="br">Branco<small>Cremoso e suave</small></button><button class="op" data-c="mx" id="op-mx">Misto<small id="op-mx-s">Metade de cada chocolate</small></button></div>
@@ -455,7 +455,7 @@ footer{background:var(--vinho-fundo);border-top:1px solid rgba(201,147,90,.18);p
   <div class="gigante" id="gigante" aria-hidden="true">AURE</div>
 </section>
 </main>
-<footer><span>AURE CHOCOLATIER · Chocolates finos feitos à mão</span><span>Vila Velha–ES · sob encomenda</span><a class="assina" href="https://wa.me/5527998381406?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Aure%20Chocolatier%20e%20quero%20saber%20mais%20sobre%20a%20Andrade%20Studio." target="_blank" rel="noopener" aria-label="Site criado pela Andrade Studio"><small>Site criado por</small><span class="etq"><svg class="ast" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#FFB38A" stroke-width="1.6" stroke-linecap="round"><path d="M12 3.5v17"/><path d="M4.6 7.75l14.8 8.5"/><path d="M4.6 16.25l14.8-8.5"/></g></svg><b><i>Andrade</i> Studio</b><em>CRIAÇÃO DIGITAL</em></span></a></footer>
+<footer><span>AURE CHOCOLATIER · Chocolates finos feitos à mão</span><span>Vila Velha–ES · sob encomenda</span><a class="assina" href="https://wa.me/5527998381406?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Aure%20Chocolatier%20e%20quero%20saber%20mais%20sobre%20a%20Andrade%20Studio." target="_blank" rel="noopener">Site criado por <svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#FFB38A" stroke-width="2" stroke-linecap="round"><path d="M12 3.5v17"/><path d="M4.6 7.75l14.8 8.5"/><path d="M4.6 16.25l14.8-8.5"/></g></svg><b>Andrade Studio</b></a></footer>
 <div class="zap"><a class="btn" href="#monte">Montar caixa <span class="seta">→</span></a></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -821,7 +821,9 @@ void main(){
   window.addEventListener('load', function(){ setTimeout(carregarPrecos, 300); });
 })();
 
-window.addEventListener('scroll',function(){var t=document.querySelector('.topo'); if(t) t.classList.toggle('solido', window.scrollY>60);},{passive:true});
+function passou(){ var t=document.querySelector('.topo'); if(t) t.classList.toggle('solido', window.scrollY>60); document.body.classList.toggle('passou', window.scrollY > innerHeight*0.85); }
+window.addEventListener('scroll', passou, {passive:true}); passou();
+document.getElementById('rolar').addEventListener('click', function(e){ e.preventDefault(); var y = document.getElementById('sobre').getBoundingClientRect().top + scrollY; window.scrollTo({top: Math.max(y, innerHeight*1.02), behavior:'smooth'}); });
 
   /* ===== envia o pedido direto para o app da Aure (Firebase) ===== */
   var FIREBASE = self.AURE_FIREBASE || { apiKey: "COLE_AQUI" };
