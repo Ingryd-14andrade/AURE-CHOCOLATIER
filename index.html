@@ -42,6 +42,12 @@ section{position:relative}
 @media (hover:none){.cursor,.ponto,.grao{display:none}}
 .topo{position:fixed;inset:0 0 auto 0;z-index:70;display:flex;justify-content:space-between;align-items:center;padding:20px var(--margem)}
 .marca{text-align:center;line-height:1}
+.topo{flex-wrap:wrap;row-gap:12px}
+.menu{order:3;flex-basis:100%;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 calc(-1 * var(--margem));padding:0 var(--margem) 2px;scroll-snap-type:x proximity}
+.menu::-webkit-scrollbar{display:none}
+.menu a{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap;font-family:var(--f-texto);font-size:13.5px;letter-spacing:.02em;color:var(--texto);text-decoration:none;padding:9px 16px;border-radius:999px;border:1px solid rgba(233,197,154,.28);background:rgba(30,4,7,.55);transition:background .3s,color .3s,border-color .3s}
+.menu a.on{background:var(--ouro-grad,linear-gradient(150deg,#f1d3a0,#c99556));color:#3B0A14;border-color:transparent}
+@media (min-width:1000px){.menu{order:2;flex-basis:auto;margin:0;padding:0;justify-content:center;flex:1}}
 .marca b{font-family:var(--f-marca);font-weight:500;font-size:20px;letter-spacing:.1em;background:var(--ouro-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .marca small{display:block;font-family:var(--f-marca);font-size:7.5px;letter-spacing:.5em;color:var(--ouro);margin-top:5px;padding-left:.5em}
 .btn{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-texto);font-weight:400;font-size:14px;letter-spacing:.06em;color:var(--vinho-fundo);background:var(--ouro-grad);background-size:200% 100%;padding:15px 28px;border-radius:999px;border:0;cursor:pointer;transition:background-position .8s var(--ease),box-shadow .5s;will-change:transform}
@@ -351,6 +357,9 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 <header class="topo">
   <a href="#topo" class="marca" aria-label="Aure Chocolatier"><b>AURE</b><small>CHOCOLATIER</small></a>
   <a class="btn vidro magnetico" href="#monte" data-cursor="MONTAR">Montar minha caixa</a>
+  <nav class="menu" id="menu" aria-label="Seções do site">
+    <a href="#sobre">Propósito</a><a href="#chocolates">Chocolates</a><a href="#presentes">Presentes</a><a href="#natal" data-natal>Natal</a><a href="#sabores">Sabores</a><a href="#monte">Monte sua caixa</a><a href="#encomendar">Como pedir</a><a href="#cuidados">Cuidados</a>
+  </nav>
 </header>
 <main id="topo">
 <section class="c1" aria-label="Abertura">
@@ -375,7 +384,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <span>CLÁSSICA</span><span class="cheio">✦</span><span>AVELÃ</span><span class="cheio">✦</span><span>TROPICAL</span><span class="cheio">✦</span><span>NOIR</span><span class="cheio">✦</span><span>BRASIL</span><span class="cheio">✦</span><span>PISTACHE</span><span class="cheio">✦</span><span>DOURADA</span><span class="cheio">✦</span><span>MEDITERRÂNEA</span><span class="cheio">✦</span><span>SORTIDA</span><span class="cheio">✦</span>
   <span>CLÁSSICA</span><span class="cheio">✦</span><span>AVELÃ</span><span class="cheio">✦</span><span>TROPICAL</span><span class="cheio">✦</span><span>NOIR</span><span class="cheio">✦</span><span>BRASIL</span><span class="cheio">✦</span><span>PISTACHE</span><span class="cheio">✦</span><span>DOURADA</span><span class="cheio">✦</span><span>MEDITERRÂNEA</span><span class="cheio">✦</span><span>SORTIDA</span><span class="cheio">✦</span>
 </div></div>
-<section class="gal" aria-label="Do ateliê">
+<section class="gal" id="chocolates" aria-label="Do ateliê">
   <div class="gal-cab"><span class="rotulo">Do ateliê</span><h2 class="serif">Cada peça,<br><em>uma pequena joia.</em></h2></div>
   <div class="trio">
     <figure class="inteira"><img src="b-fila.jpg" alt="Barrinhas de chocolate lado a lado sobre mármore"><figcaption><b>Barrinhas</b><span>≈ 20 g cada</span></figcaption></figure>
@@ -383,7 +392,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
     <figure><img src="tab-marm.jpg" alt="Dois tabletes de chocolate com frutas sobre mármore"><figcaption><b>Barras</b><span>55 g · inteiras</span></figcaption></figure>
   </div>
 </section>
-<section class="pres" aria-label="Caixas para presentear">
+<section class="pres" id="presentes" aria-label="Caixas para presentear">
   <div class="gal-cab"><span class="rotulo">Caixas para presentear</span><h2 class="serif">Prontas para<br><em>emocionar.</em></h2></div>
   <div class="pres-g um">
     <figure class="p1"><img src="aure-luz.jpg" alt="Caixa Aure com tabletes e barrinhas" style="object-position:50% 60%"><figcaption>Caixa Aure</figcaption></figure>
@@ -407,7 +416,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="frase f3 serif">Para quem<br><em>você ama.</em></div>
   <div class="zoom"></div>
 </section>
-<section class="c5" aria-label="Sabores">
+<section class="c5" id="sabores" aria-label="Sabores">
   <div class="cab"><span class="rotulo">Sabores</span><h2 class="serif">Escolha o<br><em>seu sabor.</em></h2><p>Toque em um sabor para montar a sua caixa.</p></div>
   <div class="sabores"><button class="sbi" data-sabor="Clássica"><span class="sn">01</span><span class="st"><b>Clássica</b><span class="gl">Ingredientes</span><span class="gr"><i>Castanha de caju</i><i>Amêndoa</i><i>Uva-passa</i></span></span><span class="sp"><small>a partir de</small>R$ 13,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Avelã"><span class="sn">02</span><span class="st"><b>Avelã</b><span class="gl">Ingredientes</span><span class="gr"><i>Avelã</i><i>Nozes</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Tropical"><span class="sn">03</span><span class="st"><b>Tropical</b><span class="gl">Ingredientes</span><span class="gr"><i>Coco</i><i>Damasco</i><i>Castanha de caju</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Noir"><span class="sn">04</span><span class="st"><b>Noir</b><span class="gl">Ingredientes</span><span class="gr"><i>Amêndoa</i><i>Blueberry</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Brasil"><span class="sn">05</span><span class="st"><b>Brasil</b><span class="gl">Ingredientes</span><span class="gr"><i>Castanha-do-pará</i><i>Goji berry</i></span></span><span class="sp"><small>a partir de</small>R$ 13,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Pistache"><span class="sn">06</span><span class="st"><b>Pistache</b><span class="gl">Ingredientes</span><span class="gr"><i>Pistache</i><i>Castanha-do-pará</i><i>Blueberry</i></span></span><span class="sp"><small>a partir de</small>R$ 15,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Dourada"><span class="sn">07</span><span class="st"><b>Dourada</b><span class="gl">Ingredientes</span><span class="gr"><i>Damasco</i><i>Castanha de caju</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Mediterrânea"><span class="sn">08</span><span class="st"><b>Mediterrânea</b><span class="gl">Ingredientes</span><span class="gr"><i>Uva-passa</i><i>Pistache</i><i>Nozes</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi monte-it" data-sabor="Monte o seu"><span class="sn">✦</span><span class="st"><b>Monte o seu</b><span class="gl">Você escolhe</span><span class="gr"><i>Até 4 grãos</i><i>Amendoim</i><i>Castanhas</i><i>Frutas secas</i><i>Pistache</i></span></span><span class="sp"><small>preço</small>na hora</span><span class="sa">→</span></button><button class="sbi sx" data-sabor="Sortida"><span class="sn">09</span><span class="st"><b>Sortida</b><span class="gl">Ingredientes</span><span class="gr"><i>Um de cada sabor da casa</i></span></span><span class="sp"><small>a partir de</small>R$ 25,90</span><span class="sa">→</span></button></div>
 </section>
@@ -452,7 +461,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
     <div class="passo"><div class="n">II</div><h3>Confirme com 50%</h3><p>A encomenda entra em produção após o pagamento do sinal de 50%, por Pix ou cartão. O restante é pago na retirada.</p></div>
     <div class="passo"><div class="n">III</div><h3>Retire</h3><p>Combinamos o dia e o horário da retirada. Não realizamos entregas. Faça seu pedido com antecedência, principalmente em datas especiais.</p></div>
   </div>
-  <div class="cuidados">
+  <div class="cuidados" id="cuidados">
     <div><b>COMO GUARDAR</b>Conserve em local fresco e seco, longe da luz do sol. Se precisar refrigerar, guarde em recipiente bem fechado e aguarde cerca de 15 minutos antes de abrir.</div>
     <div><b>ALERGÊNICOS</b>Contém castanhas e leite. Pode conter traços de amendoim e outras oleaginosas.</div>
   </div>
@@ -827,6 +836,17 @@ void main(){
 
 function passou(){ var t=document.querySelector('.topo'); if(t) t.classList.toggle('solido', window.scrollY>60); document.body.classList.toggle('passou', window.scrollY > innerHeight*0.85); }
 window.addEventListener('scroll', passou, {passive:true}); passou();
+(function(){ var menu = document.getElementById('menu'); if (!menu) return; var links = [].slice.call(menu.querySelectorAll('a'));
+  links.forEach(function(a){ var alvo = document.querySelector(a.getAttribute('href')); if (!alvo){ a.remove(); return; }
+    a.addEventListener('click', function(e){ e.preventDefault(); var h = (document.querySelector('.topo')||{}).offsetHeight || 0; var y = alvo.getBoundingClientRect().top + scrollY - h - 8;
+      if (window.__lenis) window.__lenis.scrollTo(y, {duration:1.4}); else window.scrollTo({top:y, behavior:'smooth'}); }); });
+  links = links.filter(function(a){ return a.isConnected; });
+  var ativo = null;
+  function marca(){ var h = (document.querySelector('.topo')||{}).offsetHeight || 0, atual = null;
+    links.forEach(function(a){ var el = document.querySelector(a.getAttribute('href')); if (el && el.getBoundingClientRect().top - h - 40 <= 0) atual = a; });
+    if (atual !== ativo){ if (ativo) ativo.classList.remove('on'); ativo = atual; if (ativo){ ativo.classList.add('on'); var r = ativo.offsetLeft - menu.clientWidth/2 + ativo.offsetWidth/2; menu.scrollTo({left:r, behavior:'smooth'}); } } }
+  window.addEventListener('scroll', marca, {passive:true}); marca();
+})();
 document.getElementById('rolar').addEventListener('click', function(e){ e.preventDefault(); var y = document.getElementById('sobre').getBoundingClientRect().top + scrollY; window.scrollTo({top: Math.max(y, innerHeight*1.02), behavior:'smooth'}); });
 
   /* ===== envia o pedido direto para o app da Aure (Firebase) ===== */
