@@ -53,6 +53,11 @@ section{position:relative}
 body.menu-aberto .menu{opacity:1;visibility:visible}
 body.menu-aberto .menu a{opacity:1;transform:none}
 body.menu-aberto{overflow:hidden}
+.menu .contato{margin-top:36px;padding-top:28px;border-top:1px solid rgba(233,197,154,.25);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.menu .contato .rot{margin:0}
+.menu a.zap-menu{font:500 17px var(--f-texto);font-style:normal;display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;background:#E9C59A;color:#2E070C;opacity:1;transform:none}
+.menu a.zap-menu b{font-weight:600}
+.menu a.zap-menu:hover{color:#2E070C;font-style:normal;filter:brightness(1.05)}
 .marca b{font-family:var(--f-marca);font-weight:500;font-size:20px;letter-spacing:.1em;background:var(--ouro-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .marca small{display:block;font-family:var(--f-marca);font-size:7.5px;letter-spacing:.5em;color:var(--ouro);margin-top:5px;padding-left:.5em}
 .btn{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-texto);font-weight:400;font-size:14px;letter-spacing:.06em;color:var(--vinho-fundo);background:var(--ouro-grad);background-size:200% 100%;padding:15px 28px;border-radius:999px;border:0;cursor:pointer;transition:background-position .8s var(--ease),box-shadow .5s;will-change:transform}
@@ -366,6 +371,10 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 <nav class="menu" id="menu" aria-label="Seções do site">
     <button class="fechar" id="fechar" aria-label="Fechar menu">×</button><span class="rot">MENU</span>
     <a href="#sobre">Propósito</a><a href="#chocolates">Chocolates</a><a href="#presentes">Presentes</a><a href="#natal" data-natal>Natal</a><a href="#sabores">Sabores</a><a href="#encomendar">Como pedir</a><a href="#monte">Monte sua caixa</a><a href="#cuidados">Cuidados</a>
+    <div class="contato">
+      <span class="rot">FALE CONOSCO</span>
+      <a class="zap-menu" id="zap-menu" href="https://wa.me/5527981462361?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20uma%20d%C3%BAvida%20sobre%20a%20Aure." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp <b id="zap-num">(27) 98146-2361</b></span></a>
+    </div>
 </nav>
 <main id="topo">
 <section class="c1" aria-label="Abertura">
@@ -844,7 +853,7 @@ void main(){
 
 function passou(){ var t=document.querySelector('.topo'); if(t) t.classList.toggle('solido', window.scrollY>60); document.body.classList.toggle('passou', window.scrollY > innerHeight*0.85); }
 window.addEventListener('scroll', passou, {passive:true}); passou();
-(function(){ var menu = document.getElementById('menu'); if (!menu) return; var links = [].slice.call(menu.querySelectorAll('a'));
+(function(){ var menu = document.getElementById('menu'); if (!menu) return; var links = [].slice.call(menu.querySelectorAll('a[href^="#"]'));
   links.forEach(function(a){ var alvo = document.querySelector(a.getAttribute('href')); if (!alvo){ a.remove(); return; }
     a.addEventListener('click', function(e){ e.preventDefault(); document.body.classList.remove('menu-aberto'); if (window.__lenis) window.__lenis.start(); var h = (document.querySelector('.topo')||{}).offsetHeight || 0; var y = alvo.getBoundingClientRect().top + scrollY - h - 8;
       if (window.__lenis) window.__lenis.scrollTo(y, {duration:1.4}); else window.scrollTo({top:y, behavior:'smooth'}); }); });
