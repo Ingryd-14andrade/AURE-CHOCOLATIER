@@ -42,12 +42,17 @@ section{position:relative}
 @media (hover:none){.cursor,.ponto,.grao{display:none}}
 .topo{position:fixed;inset:0 0 auto 0;z-index:70;display:flex;justify-content:space-between;align-items:center;padding:20px var(--margem)}
 .marca{text-align:center;line-height:1}
-.topo{flex-wrap:wrap;row-gap:12px}
-.menu{order:3;flex-basis:100%;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 calc(-1 * var(--margem));padding:0 var(--margem) 2px;scroll-snap-type:x proximity}
-.menu::-webkit-scrollbar{display:none}
-.menu a{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap;font-family:var(--f-texto);font-size:13.5px;letter-spacing:.02em;color:var(--texto);text-decoration:none;padding:9px 16px;border-radius:999px;border:1px solid rgba(233,197,154,.28);background:rgba(30,4,7,.55);transition:background .3s,color .3s,border-color .3s}
-.menu a.on{background:var(--ouro-grad,linear-gradient(150deg,#f1d3a0,#c99556));color:#3B0A14;border-color:transparent}
-@media (min-width:1000px){.menu{order:2;flex-basis:auto;margin:0;padding:0;justify-content:center;flex:1}}
+.hamb{width:48px;height:48px;border-radius:50%;border:1px solid rgba(233,197,154,.35);background:rgba(30,4,7,.55);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0;margin-left:12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hamb i{display:block;width:20px;height:1.6px;border-radius:2px;background:#E9C59A;transition:transform .4s,opacity .3s}
+.topo-dir{display:flex;align-items:center}
+.menu{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 30%,#4A0A12 0%,#2E070C 55%,#1E0407 100%);display:flex;flex-direction:column;justify-content:center;padding:90px var(--margem) 60px;gap:4px;opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility .45s}
+.menu a{font-family:var(--f-titulo,'Cormorant Garamond',serif);font-size:clamp(34px,8.6vw,64px);line-height:1.18;color:var(--texto);text-decoration:none;opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s,color .3s}
+.menu a.on,.menu a:hover{color:#E9C59A;font-style:italic}
+.menu .fechar{position:absolute;top:22px;right:var(--margem);width:48px;height:48px;border-radius:50%;border:1px solid rgba(233,197,154,.35);background:none;color:#E9C59A;font-size:26px;line-height:1;cursor:pointer}
+.menu .rot{font:400 12px var(--f-texto);letter-spacing:.3em;color:#C9935A;margin-bottom:18px}
+body.menu-aberto .menu{opacity:1;visibility:visible}
+body.menu-aberto .menu a{opacity:1;transform:none}
+body.menu-aberto{overflow:hidden}
 .marca b{font-family:var(--f-marca);font-weight:500;font-size:20px;letter-spacing:.1em;background:var(--ouro-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .marca small{display:block;font-family:var(--f-marca);font-size:7.5px;letter-spacing:.5em;color:var(--ouro);margin-top:5px;padding-left:.5em}
 .btn{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-texto);font-weight:400;font-size:14px;letter-spacing:.06em;color:var(--vinho-fundo);background:var(--ouro-grad);background-size:200% 100%;padding:15px 28px;border-radius:999px;border:0;cursor:pointer;transition:background-position .8s var(--ease),box-shadow .5s;will-change:transform}
@@ -356,11 +361,12 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 
 <header class="topo">
   <a href="#topo" class="marca" aria-label="Aure Chocolatier"><b>AURE</b><small>CHOCOLATIER</small></a>
-  <a class="btn vidro magnetico" href="#monte" data-cursor="MONTAR">Montar minha caixa</a>
-  <nav class="menu" id="menu" aria-label="Seções do site">
-    <a href="#sobre">Propósito</a><a href="#chocolates">Chocolates</a><a href="#presentes">Presentes</a><a href="#natal" data-natal>Natal</a><a href="#sabores">Sabores</a><a href="#encomendar">Como pedir</a><a href="#monte">Monte sua caixa</a><a href="#cuidados">Cuidados</a>
-  </nav>
+  <div class="topo-dir"><a class="btn vidro magnetico" href="#monte" data-cursor="MONTAR">Montar minha caixa</a><button class="hamb" id="hamb" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
 </header>
+<nav class="menu" id="menu" aria-label="Seções do site">
+    <button class="fechar" id="fechar" aria-label="Fechar menu">×</button><span class="rot">MENU</span>
+    <a href="#sobre">Propósito</a><a href="#chocolates">Chocolates</a><a href="#presentes">Presentes</a><a href="#natal" data-natal>Natal</a><a href="#sabores">Sabores</a><a href="#encomendar">Como pedir</a><a href="#monte">Monte sua caixa</a><a href="#cuidados">Cuidados</a>
+</nav>
 <main id="topo">
 <section class="c1" aria-label="Abertura">
   <canvas id="choco" aria-hidden="true"></canvas>
@@ -840,14 +846,19 @@ function passou(){ var t=document.querySelector('.topo'); if(t) t.classList.togg
 window.addEventListener('scroll', passou, {passive:true}); passou();
 (function(){ var menu = document.getElementById('menu'); if (!menu) return; var links = [].slice.call(menu.querySelectorAll('a'));
   links.forEach(function(a){ var alvo = document.querySelector(a.getAttribute('href')); if (!alvo){ a.remove(); return; }
-    a.addEventListener('click', function(e){ e.preventDefault(); var h = (document.querySelector('.topo')||{}).offsetHeight || 0; var y = alvo.getBoundingClientRect().top + scrollY - h - 8;
+    a.addEventListener('click', function(e){ e.preventDefault(); document.body.classList.remove('menu-aberto'); if (window.__lenis) window.__lenis.start(); var h = (document.querySelector('.topo')||{}).offsetHeight || 0; var y = alvo.getBoundingClientRect().top + scrollY - h - 8;
       if (window.__lenis) window.__lenis.scrollTo(y, {duration:1.4}); else window.scrollTo({top:y, behavior:'smooth'}); }); });
   links = links.filter(function(a){ return a.isConnected; });
   var ativo = null;
   function marca(){ var h = (document.querySelector('.topo')||{}).offsetHeight || 0, atual = null;
     links.forEach(function(a){ var el = document.querySelector(a.getAttribute('href')); if (el && el.getBoundingClientRect().top - h - 40 <= 0) atual = a; });
-    if (atual !== ativo){ if (ativo) ativo.classList.remove('on'); ativo = atual; if (ativo){ ativo.classList.add('on'); var r = ativo.offsetLeft - menu.clientWidth/2 + ativo.offsetWidth/2; menu.scrollTo({left:r, behavior:'smooth'}); } } }
+    if (atual !== ativo){ if (ativo) ativo.classList.remove('on'); ativo = atual; if (ativo){ ativo.classList.add('on'); } } }
   window.addEventListener('scroll', marca, {passive:true}); marca();
+  var hb=document.getElementById('hamb'), fx=document.getElementById('fechar');
+  function tog(v){ document.body.classList.toggle('menu-aberto', v); hb.setAttribute('aria-expanded', v?'true':'false'); if (window.__lenis){ v?window.__lenis.stop():window.__lenis.start(); } }
+  hb.addEventListener('click', function(){ tog(true); }); fx.addEventListener('click', function(){ tog(false); });
+  document.addEventListener('keydown', function(e){ if (e.key==='Escape') tog(false); });
+  links.forEach(function(a,i){ a.style.transitionDelay=(0.05*i+0.1)+'s'; a.addEventListener('click', function(){ if (window.__lenis) window.__lenis.start(); hb.setAttribute('aria-expanded','false'); }); });
 })();
 document.getElementById('rolar').addEventListener('click', function(e){ e.preventDefault(); var y = document.getElementById('sobre').getBoundingClientRect().top + scrollY; window.scrollTo({top: Math.max(y, innerHeight*1.02), behavior:'smooth'}); });
 
