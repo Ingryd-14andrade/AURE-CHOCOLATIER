@@ -440,7 +440,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="passos">
     <div class="passo"><div class="n">I</div><h3>Monte e peça</h3><p>Escolha formato, quantidade, chocolate e sabor. Seu pedido é enviado pronto pelo WhatsApp.</p></div>
     <div class="passo"><div class="n">II</div><h3>Confirme com 50%</h3><p>A encomenda entra em produção após o pagamento do sinal de 50%, por Pix ou cartão. O restante é pago na retirada.</p></div>
-    <div class="passo"><div class="n">III</div><h3>Retire</h3><p>Combinamos o dia e o horário da retirada. Não realizamos entregas. Faça seu pedido com antecedência, principalmente em datas especiais.</p></div>
+    <div class="passo"><div class="n">III</div><h3>Retire</h3><p>Combinamos o dia e o horário da retirada. Não realizamos entregas. Os pedidos são feitos com no mínimo 3 dias de antecedência, pois produzimos tudo sob encomenda.</p></div>
   </div>
 </section>
 <section class="c6" id="monte" aria-label="Monte sua caixa">
@@ -469,6 +469,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
         <label>Nome<input id="f-nome" autocomplete="name" placeholder="Seu nome"></label>
         <label>Seu WhatsApp <small style="opacity:.7">(para avisarmos sobre o pedido)</small><input id="f-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(27) 99999-9999"></label>
         <div class="d2"><label>Data de retirada<input id="f-data" type="date"></label><label>Horário<input id="f-hora" type="time"></label></div>
+        <small id="f-data-av" style="display:block;margin:-4px 0 10px;opacity:.75">Encomendas com no mínimo 3 dias de antecedência.</small>
         <label class="ck"><input id="f-pres" type="checkbox"> É para presente</label>
         <label id="l-cart" style="display:none">Mensagem do cartão<input id="f-cart" maxlength="140" placeholder="Ex.: Feliz aniversário, mãe!"></label>
         <div class="pagw"><div class="pg-st"><span class="pg-n">1</span>Quanto você paga agora?</div><div class="pg-g" id="f-modo"><button type="button" data-modo="sinal" class="on"><b>Metade</b><em id="pm-s">50%</em><small>o restante na retirada</small></button><button type="button" data-modo="total"><b>Tudo</b><em id="pm-t">100%</em><small>pedido quitado</small></button></div><div class="pg-st"><span class="pg-n">2</span>Como quer pagar?</div><div class="pg-g" id="f-pag"></div><div class="pg-res" id="pag-res"></div></div>
@@ -909,9 +910,21 @@ document.getElementById('rolar').addEventListener('click', function(e){ e.preven
       }catch(e){ ok(false); }
     });
   }
+  (function(){
+    var DIAS = 3, d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+DIAS);
+    var p = function(n){ return (n<10?'0':'')+n; };
+    window.AURE_DMIN = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+    var fd = document.getElementById('f-data'), av = document.getElementById('f-data-av');
+    var bra = window.AURE_DMIN.split('-').reverse().join('/');
+    fd.min = window.AURE_DMIN;
+    window.AURE_AVDATA = function(){ fd.style.boxShadow = '0 0 0 2px #c0392b'; av.style.opacity = 1; av.style.color = '#E9C59A'; av.textContent = 'Escolha uma data a partir de '+bra+': trabalhamos somente sob encomenda, com no mínimo 3 dias de antecedência.'; };
+    fd.addEventListener('change', function(){ if (fd.value && fd.value < window.AURE_DMIN){ fd.value=''; window.AURE_AVDATA(); } else if (fd.value){ fd.style.boxShadow=''; av.style.color=''; av.style.opacity=.75; av.textContent='Encomendas com no mínimo 3 dias de antecedência.'; } });
+  })();
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('#pedir'); if (!a) return;
     e.preventDefault(); if (a.dataset.enviando) return;
+    var fd = document.getElementById('f-data');
+    if (!fd.value || fd.value < window.AURE_DMIN) { window.AURE_AVDATA(); fd.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(function(){ fd.focus(); }, 400); return; }
     var tf = document.getElementById('f-tel'), dg = (tf.value||'').replace(/\D/g,'');
     if (dg.length < 10) { tf.style.boxShadow = '0 0 0 2px #c0392b'; tf.placeholder = 'Informe seu WhatsApp com DDD'; tf.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(function(){ tf.focus(); }, 400); return; }
     tf.style.boxShadow = '';
