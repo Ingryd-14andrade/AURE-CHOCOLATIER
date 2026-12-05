@@ -372,6 +372,12 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 .pronta .pr-b{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .pronta .pr-b b{font:500 20px var(--f-texto);color:var(--ouro-claro)}
 .pr-bt{font:500 14px var(--f-texto);padding:12px 18px;border-radius:999px;border:0;background:var(--ouro-grad);color:#2E070C;cursor:pointer}
+
+.vitrine{display:flex;gap:4px;margin:0 0 34px;padding:5px;border-radius:999px;border:1px solid rgba(233,197,154,.3);background:rgba(0,0,0,.18);max-width:520px}
+.vitrine button{flex:1;font:500 13.5px var(--f-texto);padding:13px 6px;border-radius:999px;border:0;background:transparent;color:var(--texto);cursor:pointer;white-space:nowrap;transition:background .3s,color .3s}
+.vitrine button.on{background:var(--ouro-grad);color:#2E070C;border-color:transparent}
+.modo-lista{margin:0 0 30px}
+.ver-prontas{margin-top:5vh}
 </style><script src="/config.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
 </head>
@@ -428,7 +434,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="pres-g um">
     <figure class="p1"><img src="aure-luz.jpg" alt="Caixa Aure com tabletes e barrinhas" style="object-position:50% 60%"><figcaption>Caixa Aure</figcaption></figure>
   </div>
-  <div class="prontas" id="prontas-pres"></div>
+  <div class="ver-prontas"><button type="button" class="pr-bt" data-abre="pres">Ver caixas prontas para presente →</button></div>
 </section>
 <!-- EDIÇÃO DE NATAL: sazonal. Para retirar depois do Natal, apague esta seção inteira. -->
 <section class="pres natal" id="natal" aria-label="Edição de Natal">
@@ -436,7 +442,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="pres-g um">
     <figure class="p2"><img src="ref-caixa.jpg" alt="Caixa edição de Natal com barrinhas" style="object-position:55% 60%"><figcaption>Edição de Natal</figcaption></figure>
   </div>
-  <div class="prontas" id="prontas-natal"></div>
+  <div class="ver-prontas"><button type="button" class="pr-bt" data-abre="natal">Ver caixas da Edição de Natal →</button></div>
 </section>
 
 <section class="c4" aria-label="A caixa">
@@ -467,6 +473,8 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="cab"><span class="rotulo">Monte sua caixa</span><h2 class="serif">O preço aparece<br><em>na hora.</em></h2><ol class="guia"><li><b>1</b><span>Toque nas opções para escolher formato, quantidade, chocolate e sabor.</span></li><li><b>2</b><span>Quer mais de um tipo, como barras e quadradinhos? Toque em <em>Adicionar à sacola</em> e monte o próximo.</span></li><li><b>3</b><span>Quando terminar, todos os itens seguem juntos em um único pedido.</span></li></ol></div>
   <div class="monte">
     <div>
+      <div class="modo vitrine" role="tablist" aria-label="Como você quer escolher"><button type="button" class="on" data-vitrine="monte">Monte a sua</button><button type="button" data-vitrine="pres">Presente</button><button type="button" data-vitrine="natal">Edição de Natal</button></div>
+      <div class="prontas modo-lista" id="modo-lista" hidden></div>
       <div class="grupo"><span class="rotulo">1 · Formato</span><div class="opcoes" id="g-fmt"><button class="op" data-f="q">Quadradinhos<small>≈ 19 g cada</small></button><button class="op" data-f="b">Barrinhas<small>≈ 20 g cada</small></button><button class="op" data-f="t">Barra 55 g<small>Tablete inteiro, com saquinho e etiqueta</small></button></div></div>
       <div class="grupo"><span class="rotulo">2 · Quantidade</span><div class="opcoes" id="g-q"><button class="op num" data-q="4">4</button><button class="op num" data-q="6">6</button><button class="op num" data-q="10">10</button><button class="op num" data-q="+">+10</button></div>
         <div class="qtd" id="qtd"><button data-d="-1" aria-label="Menos">−</button><b id="qn">12</b><button data-d="1" aria-label="Mais">+</button><span style="color:var(--suave);font-size:14px">chocolates · valor confirmado pelo WhatsApp</span></div></div>
@@ -715,15 +723,24 @@ void main(){
   ];
   function aplica(p){ st.f=p.f; st.q=p.q; st.c=p.c; st.s=p.s; st.c2=(p.c2||['40','br']).slice(); st.s2=(p.s2||[]).slice(); st.sq=JSON.parse(JSON.stringify(p.sq||{})); st.mix=[]; }
   function precoDe(p){ var bk = JSON.parse(JSON.stringify(st)); aplica(p); var v = preco(); for (var k in bk) st[k]=bk[k]; return v; }
-  ['pres','natal'].forEach(function(g){
-    var box = document.getElementById('prontas-'+g); if (!box) return;
-    box.innerHTML = PRONTAS.map(function(p,i){ if (p.g!==g) return ''; var v = precoDe(p.st);
-      return '<div class="pronta"><span class="pr-f">'+p.fmt+'</span><h3>'+p.nome+'</h3><p>'+p.desc+'</p><div class="pr-b"><b>'+(v?brl(v):'Sob consulta')+'</b><button type="button" class="pr-bt" data-pronta="'+i+'">Quero esta caixa</button></div></div>'; }).join('');
-  });
+  function irPara(el, off){ if (window.__lenis) window.__lenis.scrollTo(el,{duration:1.4, offset:off||-90}); else el.scrollIntoView({behavior:'smooth'}); }
+  function modo(m){
+    document.querySelectorAll('.vitrine button').forEach(function(b){ b.classList.toggle('on', b.dataset.vitrine===m); });
+    var lista = document.getElementById('modo-lista'), grupos = document.querySelectorAll('#monte .monte > div > .grupo');
+    if (m==='monte'){ lista.hidden = true; grupos.forEach(function(g){ g.style.display=''; }); }
+    else {
+      lista.innerHTML = PRONTAS.map(function(p,i){ if (p.g!==m) return ''; var v = precoDe(p.st);
+        return '<div class="pronta"><span class="pr-f">'+p.fmt+'</span><h3>'+p.nome+'</h3><p>'+p.desc+'</p><div class="pr-b"><b>'+(v?brl(v):'Sob consulta')+'</b><button type="button" class="pr-bt" data-pronta="'+i+'">Quero esta caixa</button></div></div>'; }).join('');
+      lista.hidden = false; grupos.forEach(function(g){ g.style.display='none'; });
+    }
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  }
   document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('[data-pronta]'); if (!b) return;
-    aplica(PRONTAS[+b.dataset.pronta].st); ADD = false; render(true);
-    var al = $('#monte'); if (window.__lenis) window.__lenis.scrollTo(al,{duration:1.6}); else al.scrollIntoView({behavior:'smooth'});
+    var t = e.target.closest && e.target.closest('[data-vitrine],[data-abre],[data-pronta]'); if (!t) return;
+    if (t.dataset.vitrine){ modo(t.dataset.vitrine); return; }
+    if (t.dataset.abre){ modo(t.dataset.abre); irPara(document.querySelector('#monte .vitrine')); return; }
+    var p = PRONTAS[+t.dataset.pronta]; aplica(p.st); ADD = false; modo('monte'); render(true);
+    irPara(document.querySelector('#monte .recibo'));
   });
   /* ===== sabores por formato ===== */
   var SF = {q:['q-glow.jpg','Quadradinhos · ≈ 19 g cada','q4'], b:['b-fila.jpg','Barrinhas · ≈ 20 g cada','b4'], t:['tab-marm.jpg','Barra de 55 g · no saquinho com etiqueta','t1']};
