@@ -733,7 +733,6 @@ void main(){
     var im = document.getElementById('sab-img'); im.src = SF[f][0]; im.alt = SF[f][1]; document.getElementById('sab-cap').textContent = SF[f][1];
     document.querySelectorAll('.sbi').forEach(function(bt){
       var k = bt.dataset.sabor, sp = bt.querySelector('.sp');
-      if (D.p[k+'|'+SF[f][2]+'|40']){ var m = Math.min.apply(null, ['40','75','br'].map(function(c){ return D.p[k+'|'+SF[f][2]+'|'+c]||9999; })); sp.innerHTML = '<small>a partir de</small>'+brl(m); }
     });
   }
   document.querySelectorAll('.sab-fmt button').forEach(function(b){ b.addEventListener('click', function(){ sabFmt(b.dataset.sf); }); });
