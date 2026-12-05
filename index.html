@@ -357,6 +357,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 @media (max-width:620px){.sbi,.sbi:last-child,.sbi.sx{padding:22px 18px}}
 .fita{display:none}
 
+.sbi .sp small.cada{display:block;margin-top:2px;letter-spacing:.06em;text-transform:none}
 .sab-fmt{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
 .sab-fmt button{font:500 14px var(--f-texto);letter-spacing:.06em;padding:12px 22px;border-radius:999px;border:1px solid rgba(154,106,63,.55);background:transparent;color:#7a4f2c;cursor:pointer}
 .sab-fmt button.on{background:var(--ouro-grad);color:#2E070C;border-color:transparent}
@@ -733,6 +734,10 @@ void main(){
     var im = document.getElementById('sab-img'); im.src = SF[f][0]; im.alt = SF[f][1]; document.getElementById('sab-cap').textContent = SF[f][1];
     document.querySelectorAll('.sbi').forEach(function(bt){
       var k = bt.dataset.sabor, sp = bt.querySelector('.sp');
+      var q = f==='t' ? (k==='Sortida' ? 2 : 1) : 4, m = 1e9;
+      ['40','75','br'].forEach(function(c){ var v = D.p[k+'|'+f+q+'|'+c]; if (v) m = Math.min(m, v); });
+      var rot = f==='t' ? (q===2 ? 'caixa com<br>2 barras' : '1 barra<br>de 55 g') : 'caixa inteira com<br>4 '+(f==='b'?'barrinhas':'quadradinhos');
+      if (m < 1e9) sp.innerHTML = '<small>a partir de</small>'+brl(m)+'<small class="cada">'+rot+'</small>';
     });
   }
   document.querySelectorAll('.sab-fmt button').forEach(function(b){ b.addEventListener('click', function(){ sabFmt(b.dataset.sf); }); });
