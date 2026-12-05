@@ -356,6 +356,22 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 .dados input::-webkit-date-and-time-value{text-align:left}
 @media (max-width:620px){.sbi,.sbi:last-child,.sbi.sx{padding:22px 18px}}
 .fita{display:none}
+
+.sab-fmt{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.sab-fmt button{font:500 14px var(--f-texto);letter-spacing:.06em;padding:12px 22px;border-radius:999px;border:1px solid rgba(154,106,63,.55);background:transparent;color:#7a4f2c;cursor:pointer}
+.sab-fmt button.on{background:var(--ouro-grad);color:#2E070C;border-color:transparent}
+.sab-foto{margin:0 0 26px;border-radius:24px;overflow:hidden;position:relative;max-width:760px}
+.sab-foto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.sab-foto figcaption{position:absolute;left:16px;bottom:14px;font:400 13px var(--f-texto);letter-spacing:.08em;color:#F6EBDD;background:rgba(30,4,7,.55);padding:8px 14px;border-radius:999px}
+.sbi .sb-img{grid-column:1/-1;width:100%;max-width:420px;border-radius:18px;aspect-ratio:4/3;object-fit:cover}
+.prontas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:5vh}
+.pronta{border:1px solid rgba(233,197,154,.28);border-radius:24px;padding:26px 24px;background:rgba(30,4,7,.35);display:flex;flex-direction:column;gap:10px}
+.pronta .pr-f{font:400 12px var(--f-texto);letter-spacing:.22em;text-transform:uppercase;color:var(--ouro)}
+.pronta h3{font-family:var(--f-titulo);font-weight:400;font-size:30px;color:var(--texto)}
+.pronta p{font-size:15px;line-height:1.5;color:var(--suave);flex:1}
+.pronta .pr-b{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.pronta .pr-b b{font:500 20px var(--f-texto);color:var(--ouro-claro)}
+.pr-bt{font:500 14px var(--f-texto);padding:12px 18px;border-radius:999px;border:0;background:var(--ouro-grad);color:#2E070C;cursor:pointer}
 </style><script src="/config.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
 </head>
@@ -370,7 +386,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 </header>
 <nav class="menu" id="menu" aria-label="Seções do site">
     <button class="fechar" id="fechar" aria-label="Fechar menu">×</button><span class="rot">MENU</span>
-    <a href="#sobre">Propósito</a><a href="#chocolates">Chocolates</a><a href="#presentes">Presentes</a><a href="#natal" data-natal>Natal</a><a href="#sabores">Sabores</a><a href="#encomendar">Como pedir</a><a href="#monte">Monte sua caixa</a><a href="#cuidados">Cuidados</a>
+    <a href="#sobre">Propósito</a><a href="#chocolates">Chocolates</a><a href="#presentes">Presentes</a><a href="#natal" data-natal>Natal</a><a href="#encomendar">Como pedir</a><a href="#sabores">Sabores</a><a href="#monte">Monte sua caixa</a><a href="#cuidados">Cuidados</a>
     <div class="contato">
       <span class="rot">FALE CONOSCO</span>
       <a class="zap-menu" id="zap-menu" href="https://wa.me/5527981462361?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20uma%20d%C3%BAvida%20sobre%20a%20Aure." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp <b id="zap-num">(27) 98146-2361</b></span></a>
@@ -412,6 +428,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="pres-g um">
     <figure class="p1"><img src="aure-luz.jpg" alt="Caixa Aure com tabletes e barrinhas" style="object-position:50% 60%"><figcaption>Caixa Aure</figcaption></figure>
   </div>
+  <div class="prontas" id="prontas-pres"></div>
 </section>
 <!-- EDIÇÃO DE NATAL: sazonal. Para retirar depois do Natal, apague esta seção inteira. -->
 <section class="pres natal" id="natal" aria-label="Edição de Natal">
@@ -419,6 +436,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="pres-g um">
     <figure class="p2"><img src="ref-caixa.jpg" alt="Caixa edição de Natal com barrinhas" style="object-position:55% 60%"><figcaption>Edição de Natal</figcaption></figure>
   </div>
+  <div class="prontas" id="prontas-natal"></div>
 </section>
 
 <section class="c4" aria-label="A caixa">
@@ -431,10 +449,6 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="frase f3 serif">Para quem<br><em>você ama.</em></div>
   <div class="zoom"></div>
 </section>
-<section class="c5" id="sabores" aria-label="Sabores">
-  <div class="cab"><span class="rotulo">Sabores</span><h2 class="serif">Escolha o<br><em>seu sabor.</em></h2><p>Toque em um sabor para montar a sua caixa.</p></div>
-  <div class="sabores"><button class="sbi" data-sabor="Clássica"><span class="sn">01</span><span class="st"><b>Clássica</b><span class="gl">Ingredientes</span><span class="gr"><i>Castanha de caju</i><i>Amêndoa</i><i>Uva-passa</i></span></span><span class="sp"><small>a partir de</small>R$ 13,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Avelã"><span class="sn">02</span><span class="st"><b>Avelã</b><span class="gl">Ingredientes</span><span class="gr"><i>Avelã</i><i>Nozes</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Tropical"><span class="sn">03</span><span class="st"><b>Tropical</b><span class="gl">Ingredientes</span><span class="gr"><i>Coco</i><i>Damasco</i><i>Castanha de caju</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Noir"><span class="sn">04</span><span class="st"><b>Noir</b><span class="gl">Ingredientes</span><span class="gr"><i>Amêndoa</i><i>Blueberry</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Brasil"><span class="sn">05</span><span class="st"><b>Brasil</b><span class="gl">Ingredientes</span><span class="gr"><i>Castanha-do-pará</i><i>Goji berry</i></span></span><span class="sp"><small>a partir de</small>R$ 13,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Pistache"><span class="sn">06</span><span class="st"><b>Pistache</b><span class="gl">Ingredientes</span><span class="gr"><i>Pistache</i><i>Castanha-do-pará</i><i>Blueberry</i></span></span><span class="sp"><small>a partir de</small>R$ 15,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Dourada"><span class="sn">07</span><span class="st"><b>Dourada</b><span class="gl">Ingredientes</span><span class="gr"><i>Damasco</i><i>Castanha de caju</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Mediterrânea"><span class="sn">08</span><span class="st"><b>Mediterrânea</b><span class="gl">Ingredientes</span><span class="gr"><i>Uva-passa</i><i>Pistache</i><i>Nozes</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi monte-it" data-sabor="Monte o seu"><span class="sn">✦</span><span class="st"><b>Monte o seu</b><span class="gl">Você escolhe</span><span class="gr"><i>Até 4 grãos</i><i>Amendoim</i><i>Castanhas</i><i>Frutas secas</i><i>Pistache</i></span></span><span class="sp"><small>preço</small>na hora</span><span class="sa">→</span></button><button class="sbi sx" data-sabor="Sortida"><span class="sn">09</span><span class="st"><b>Sortida</b><span class="gl">Ingredientes</span><span class="gr"><i>Um de cada sabor da casa</i></span></span><span class="sp"><small>a partir de</small>R$ 25,90</span><span class="sa">→</span></button></div>
-</section>
 <section class="c7" id="encomendar" aria-label="Como encomendar">
   <div class="topo7"><span class="rotulo">Como encomendar</span><h2 class="serif">Três passos até a <em>sua caixa.</em></h2></div>
   <div class="passos">
@@ -442,6 +456,12 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
     <div class="passo"><div class="n">II</div><h3>Confirme com 50%</h3><p>A encomenda entra em produção após o pagamento do sinal de 50%, por Pix ou cartão. O restante é pago na retirada.</p></div>
     <div class="passo"><div class="n">III</div><h3>Retire</h3><p>Combinamos o dia e o horário da retirada. Não realizamos entregas. Os pedidos são feitos com no mínimo 3 dias de antecedência, pois produzimos tudo sob encomenda.</p></div>
   </div>
+</section>
+<section class="c5" id="sabores" aria-label="Sabores">
+  <div class="cab"><span class="rotulo">Sabores</span><h2 class="serif">Escolha o<br><em>seu sabor.</em></h2><p>Escolha o formato para ver o chocolate e os ingredientes de cada sabor.</p></div>
+  <div class="sab-fmt" role="tablist"><button type="button" class="on" data-sf="q">Quadradinhos</button><button type="button" data-sf="b">Barrinhas</button><button type="button" data-sf="t">Barra 55 g</button></div>
+  <figure class="sab-foto"><img id="sab-img" src="q-glow.jpg" alt="Quadradinhos Aure"><figcaption id="sab-cap">Quadradinhos · ≈ 19 g cada</figcaption></figure>
+  <div class="sabores"><button class="sbi" data-sabor="Clássica"><span class="sn">01</span><img class="sb-img" alt="Clássica" hidden><span class="st"><b>Clássica</b><span class="gl">Ingredientes</span><span class="gr"><i>Castanha de caju</i><i>Amêndoa</i><i>Uva-passa</i></span></span><span class="sp"><small>a partir de</small>R$ 13,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Avelã"><span class="sn">02</span><img class="sb-img" alt="Avelã" hidden><span class="st"><b>Avelã</b><span class="gl">Ingredientes</span><span class="gr"><i>Avelã</i><i>Nozes</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Tropical"><span class="sn">03</span><img class="sb-img" alt="Tropical" hidden><span class="st"><b>Tropical</b><span class="gl">Ingredientes</span><span class="gr"><i>Coco</i><i>Damasco</i><i>Castanha de caju</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Noir"><span class="sn">04</span><img class="sb-img" alt="Noir" hidden><span class="st"><b>Noir</b><span class="gl">Ingredientes</span><span class="gr"><i>Amêndoa</i><i>Blueberry</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Brasil"><span class="sn">05</span><img class="sb-img" alt="Brasil" hidden><span class="st"><b>Brasil</b><span class="gl">Ingredientes</span><span class="gr"><i>Castanha-do-pará</i><i>Goji berry</i></span></span><span class="sp"><small>a partir de</small>R$ 13,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Pistache"><span class="sn">06</span><img class="sb-img" alt="Pistache" hidden><span class="st"><b>Pistache</b><span class="gl">Ingredientes</span><span class="gr"><i>Pistache</i><i>Castanha-do-pará</i><i>Blueberry</i></span></span><span class="sp"><small>a partir de</small>R$ 15,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Dourada"><span class="sn">07</span><img class="sb-img" alt="Dourada" hidden><span class="st"><b>Dourada</b><span class="gl">Ingredientes</span><span class="gr"><i>Damasco</i><i>Castanha de caju</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi" data-sabor="Mediterrânea"><span class="sn">08</span><img class="sb-img" alt="Mediterrânea" hidden><span class="st"><b>Mediterrânea</b><span class="gl">Ingredientes</span><span class="gr"><i>Uva-passa</i><i>Pistache</i><i>Nozes</i></span></span><span class="sp"><small>a partir de</small>R$ 14,90</span><span class="sa">→</span></button><button class="sbi monte-it" data-sabor="Monte o seu"><span class="sn">✦</span><img class="sb-img" alt="Monte o seu" hidden><span class="st"><b>Monte o seu</b><span class="gl">Você escolhe</span><span class="gr"><i>Até 4 grãos</i><i>Amendoim</i><i>Castanhas</i><i>Frutas secas</i><i>Pistache</i></span></span><span class="sp"><small>preço</small>na hora</span><span class="sa">→</span></button><button class="sbi sx" data-sabor="Sortida"><span class="sn">09</span><img class="sb-img" alt="Sortida" hidden><span class="st"><b>Sortida</b><span class="gl">Ingredientes</span><span class="gr"><i>Um de cada sabor da casa</i></span></span><span class="sp"><small>a partir de</small>R$ 25,90</span><span class="sa">→</span></button></div>
 </section>
 <section class="c6" id="monte" aria-label="Monte sua caixa">
   <div class="cab"><span class="rotulo">Monte sua caixa</span><h2 class="serif">O preço aparece<br><em>na hora.</em></h2><ol class="guia"><li><b>1</b><span>Toque nas opções para escolher formato, quantidade, chocolate e sabor.</span></li><li><b>2</b><span>Quer mais de um tipo, como barras e quadradinhos? Toque em <em>Adicionar à sacola</em> e monte o próximo.</span></li><li><b>3</b><span>Quando terminar, todos os itens seguem juntos em um único pedido.</span></li></ol></div>
@@ -452,7 +472,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
         <div class="qtd" id="qtd"><button data-d="-1" aria-label="Menos">−</button><b id="qn">12</b><button data-d="1" aria-label="Mais">+</button><span style="color:var(--suave);font-size:14px">chocolates · valor confirmado pelo WhatsApp</span></div></div>
       <div class="grupo"><span class="rotulo">3 · Chocolate</span><div class="opcoes" id="g-c"><button class="op" data-c="40">Meio amargo 40%<small>Equilibrado e cremoso</small></button><button class="op" data-c="75">Amargo 75%<small>Intenso</small></button><button class="op" data-c="br">Branco<small>Cremoso e suave</small></button><button class="op" data-c="mx" id="op-mx">Misto<small id="op-mx-s">Metade de cada chocolate</small></button></div>
         <div id="c2" class="mix"><div class="mix-cab"><span id="c2-t">Escolha os 2 chocolates</span><small id="c2-n"></small></div><div class="gchips"><button class="gchip" data-c2="40">Meio amargo 40%</button><button class="gchip" data-c2="75">Amargo 75%</button><button class="gchip" data-c2="br">Branco</button></div><p class="mix-obs" id="c2-obs">Metade da caixa em cada chocolate. O preço segue o chocolate mais nobre.</p></div></div>
-      <div class="grupo"><span class="rotulo">4 · Sabor</span><div class="opcoes" id="g-s"><button class="op sab" data-s="Clássica">Clássica<small>Castanha de caju, amêndoa e uva-passa</small></button><button class="op sab" data-s="Avelã">Avelã<small>Avelã e nozes</small></button><button class="op sab" data-s="Tropical">Tropical<small>Coco, damasco e castanha de caju</small></button><button class="op sab" data-s="Noir">Noir<small>Amêndoa e blueberry</small></button><button class="op sab" data-s="Brasil">Brasil<small>Castanha-do-pará e goji berry</small></button><button class="op sab" data-s="Pistache">Pistache<small>Pistache, castanha-do-pará e blueberry</small></button><button class="op sab" data-s="Dourada">Dourada<small>Damasco e castanha de caju</small></button><button class="op sab" data-s="Mediterrânea">Mediterrânea<small>Uva-passa, pistache e nozes</small></button><button class="op sab" data-s="Sortida">Sortida<small>Um chocolate de cada sabor da casa</small></button><button class="op sab" data-s="Meio a meio" id="op-mm">Meio a meio<small id="op-mm-s">Dois sabores na mesma caixa</small></button><button class="op sab" data-s="Do seu jeito" id="op-sq">Do seu jeito<small>Você escolhe quantos de cada sabor</small></button><button class="op sab monte-op" data-s="Monte o seu">✦ Monte o seu<small>Você escolhe os grãos</small></button></div>
+      <div class="grupo"><span class="rotulo">4 · Sabores</span><div class="opcoes" id="g-s"><button class="op sab" data-s="Sortida">Sortida<small>Um chocolate de cada sabor da casa</small></button><button class="op sab" data-s="Meio a meio" id="op-mm">Meio a meio<small id="op-mm-s">Dois sabores na mesma caixa</small></button><button class="op sab" data-s="Do seu jeito" id="op-sq">Do seu jeito<small>Escolha os sabores e quantos de cada</small></button><button class="op sab monte-op" data-s="Monte o seu">✦ Monte o seu<small>Você escolhe os grãos</small></button></div>
         <div id="s2" class="mix"><div class="mix-cab"><span id="s2-t">Escolha os 2 sabores</span><small id="s2-n"></small></div><div class="gchips"><button class="gchip" data-s2="Clássica">Clássica</button><button class="gchip" data-s2="Avelã">Avelã</button><button class="gchip" data-s2="Tropical">Tropical</button><button class="gchip" data-s2="Noir">Noir</button><button class="gchip" data-s2="Brasil">Brasil</button><button class="gchip" data-s2="Pistache">Pistache</button><button class="gchip" data-s2="Dourada">Dourada</button><button class="gchip" data-s2="Mediterrânea">Mediterrânea</button></div><p class="mix-obs" id="s2-obs">Metade da caixa de cada sabor. O preço segue o sabor mais caro.</p></div>
         <div id="sq" class="mix"><div class="mix-cab"><span>Quantos de cada sabor?</span><small id="sq-n"></small></div><div class="sq-l"><div class="sq-r" data-sqr="Clássica"><span>Clássica</span><div class="sq-b"><button type="button" data-sq="Clássica" data-sqd="-1" aria-label="Menos Clássica">−</button><b>0</b><button type="button" data-sq="Clássica" data-sqd="1" aria-label="Mais Clássica">+</button></div></div><div class="sq-r" data-sqr="Avelã"><span>Avelã</span><div class="sq-b"><button type="button" data-sq="Avelã" data-sqd="-1" aria-label="Menos Avelã">−</button><b>0</b><button type="button" data-sq="Avelã" data-sqd="1" aria-label="Mais Avelã">+</button></div></div><div class="sq-r" data-sqr="Tropical"><span>Tropical</span><div class="sq-b"><button type="button" data-sq="Tropical" data-sqd="-1" aria-label="Menos Tropical">−</button><b>0</b><button type="button" data-sq="Tropical" data-sqd="1" aria-label="Mais Tropical">+</button></div></div><div class="sq-r" data-sqr="Noir"><span>Noir</span><div class="sq-b"><button type="button" data-sq="Noir" data-sqd="-1" aria-label="Menos Noir">−</button><b>0</b><button type="button" data-sq="Noir" data-sqd="1" aria-label="Mais Noir">+</button></div></div><div class="sq-r" data-sqr="Brasil"><span>Brasil</span><div class="sq-b"><button type="button" data-sq="Brasil" data-sqd="-1" aria-label="Menos Brasil">−</button><b>0</b><button type="button" data-sq="Brasil" data-sqd="1" aria-label="Mais Brasil">+</button></div></div><div class="sq-r" data-sqr="Pistache"><span>Pistache</span><div class="sq-b"><button type="button" data-sq="Pistache" data-sqd="-1" aria-label="Menos Pistache">−</button><b>0</b><button type="button" data-sq="Pistache" data-sqd="1" aria-label="Mais Pistache">+</button></div></div><div class="sq-r" data-sqr="Dourada"><span>Dourada</span><div class="sq-b"><button type="button" data-sq="Dourada" data-sqd="-1" aria-label="Menos Dourada">−</button><b>0</b><button type="button" data-sq="Dourada" data-sqd="1" aria-label="Mais Dourada">+</button></div></div><div class="sq-r" data-sqr="Mediterrânea"><span>Mediterrânea</span><div class="sq-b"><button type="button" data-sq="Mediterrânea" data-sqd="-1" aria-label="Menos Mediterrânea">−</button><b>0</b><button type="button" data-sq="Mediterrânea" data-sqd="1" aria-label="Mais Mediterrânea">+</button></div></div></div><p class="mix-obs" id="sq-obs">Distribua os chocolates da caixa entre os sabores que quiser. O preço é a média dos sabores escolhidos.</p></div>
         <div id="mix" class="mix"><div class="mix-cab"><span>Escolha os grãos</span><small id="mix-n">Escolha até 4</small></div><div class="gchips"><button class="gchip" data-g="Amendoim">Amendoim</button><button class="gchip" data-g="Castanha de caju">Castanha de caju</button><button class="gchip" data-g="Amêndoa">Amêndoa</button><button class="gchip" data-g="Avelã">Avelã</button><button class="gchip" data-g="Castanha-do-pará">Castanha-do-pará</button><button class="gchip" data-g="Nozes">Nozes</button><button class="gchip" data-g="Pistache">Pistache</button><button class="gchip" data-g="Damasco">Damasco</button><button class="gchip" data-g="Blueberry">Blueberry</button><button class="gchip" data-g="Goji berry">Goji berry</button><button class="gchip" data-g="Uva-passa">Uva-passa</button><button class="gchip" data-g="Coco">Coco</button></div><p class="mix-obs">Os grãos escolhidos vão em todas as peças da caixa. Grãos mais nobres, como pistache e blueberry, deixam a caixa um pouco mais cara.</p></div></div>
@@ -607,7 +627,7 @@ void main(){
     var pd = $('#pedir'); if (pd && !pd.dataset.enviando) pd.innerHTML = (window.AURE_ONLINE && window.AURE_ONLINE() ? (window.AURE_PAG==='Pix' ? 'Pagar com Pix' : 'Pagar com cartão') : (its.length>1 ? 'Pedir tudo ('+its.length+' itens) pelo WhatsApp' : 'Pedir pelo WhatsApp'))+' <span class="seta">→</span>';
   }
   function render(pulse){
-    if (st.f==='t'){ if (st.q!==1 && st.q!==2) st.q = (st.s==='Sortida' ? 2 : 1); if (st.s==='Do seu jeito') st.s = 'Meio a meio'; if (st.q===1){ if (st.s==='Sortida' || st.s==='Meio a meio') st.s = 'Clássica'; if (st.c==='mx') st.c = '40'; } }
+    if (st.f==='t'){ if (st.q!==1 && st.q!==2) st.q = (st.s==='Sortida' ? 2 : 1); if (st.q===1){ if (st.s==='Sortida' || st.s==='Meio a meio') st.s = 'Do seu jeito'; if (st.c==='mx') st.c = '40'; } }
     else if (st.q===1 || st.q===2) st.q = 4;
     botoesQ();
     document.querySelectorAll('#g-fmt .op').forEach(function(b){ b.classList.toggle('on', b.dataset.f===st.f); });
@@ -620,7 +640,7 @@ void main(){
     $('#op-mx').style.display = um ? 'none' : ''; $('#op-mm').style.display = um ? 'none' : '';
     $('#op-mx-s').textContent = du ? 'Uma barra de cada chocolate' : 'Metade de cada chocolate';
     $('#op-mm-s').textContent = du ? 'Uma barra de cada sabor' : 'Dois sabores na mesma caixa';
-    $('#op-sq').style.display = st.f==='t' ? 'none' : '';
+    $('#op-sq').style.display = ''; var opSo = document.querySelector('#g-s [data-s="Sortida"]'); if (opSo) opSo.style.display = um ? 'none' : '';
     var sqo = st.s==='Do seu jeito', tq = totQ(), sm = somaSq();
     $('#sq').style.display = sqo ? 'block' : 'none';
     document.querySelectorAll('#sq .sq-r').forEach(function(r){ var k = r.dataset.sqr, n = st.sq[k]||0; r.classList.toggle('on', n>0); r.querySelector('b').textContent = n; r.querySelector('[data-sqd="-1"]').disabled = !n; r.querySelector('[data-sqd="1"]').disabled = sm>=tq; });
@@ -676,10 +696,50 @@ void main(){
     if (d.g){ var i = st.mix.indexOf(d.g); if (i>-1) st.mix.splice(i,1); else if (st.mix.length<4) st.mix.push(d.g); mudou = true; }
     if (d.sq){ var cur = st.sq[d.sq]||0, nv = cur + (+d.sqd); if (nv>=0 && (+d.sqd<0 || somaSq()<totQ())) st.sq[d.sq] = nv; mudou = true; }
     if (d.d){ st.n = Math.max(11, st.n + (+d.d)); mudou = true; }
-    if (d.sabor){ st.s = d.sabor; render(true); var alvo = $('#monte'); if (window.__lenis) window.__lenis.scrollTo(alvo,{duration:1.8}); else alvo.scrollIntoView({behavior:'smooth'}); return; }
+    if (d.sabor){ st.f = window.AURE_SF || st.f; if (st.f==='t' && st.q!==2) st.q = 1; if (d.sabor==='Sortida' || d.sabor==='Monte o seu'){ st.s = d.sabor; } else { st.s = 'Do seu jeito'; st.sq = {}; render(false); st.sq[d.sabor] = totQ(); } ADD = false; render(true); var alvo = $('#monte'); if (window.__lenis) window.__lenis.scrollTo(alvo,{duration:1.8}); else alvo.scrollIntoView({behavior:'smooth'}); return; }
     if (b.id==='tabela-bt'){ var t=$('#tabela'); t.classList.toggle('aberta'); b.textContent = t.classList.contains('aberta') ? 'Fechar tabela' : 'Ver tabela completa de preços'; if (window.ScrollTrigger) ScrollTrigger.refresh(); return; }
     if (mudou){ var lim = totQ(); while (somaSq()>lim){ var ks = Object.keys(st.sq).filter(function(k){ return st.sq[k]>0; }); st.sq[ks[ks.length-1]]--; } ADD = false; render(true); }
   });
+
+  /* ===== caixas prontas (presentes e Natal) ===== */
+  var PRONTAS = [
+    {g:'pres', fmt:'Quadradinhos', nome:'Sortida Aure', desc:'6 quadradinhos sortidos com os sabores da casa, em chocolate meio amargo 40%.', st:{f:'q',q:6,c:'40',s:'Sortida'}},
+    {g:'pres', fmt:'Barrinhas', nome:'Duo Clássico', desc:'4 barrinhas: 2 Clássica e 2 Brasil, em chocolate meio amargo 40%.', st:{f:'b',q:4,c:'40',s:'Do seu jeito',sq:{'Clássica':2,'Brasil':2}}},
+    {g:'pres', fmt:'Barra 55 g', nome:'Par de Barras', desc:'Caixa com 2 barras de 55 g: Clássica e Pistache, em chocolate meio amargo 40%.', st:{f:'t',q:2,c:'40',s:'Meio a meio',s2:['Clássica','Pistache']}},
+    {g:'natal', fmt:'Quadradinhos', nome:'Noite de Natal', desc:'10 quadradinhos sortidos, metade em meio amargo 40% e metade em chocolate branco.', st:{f:'q',q:10,c:'mx',c2:['40','br'],s:'Sortida'}},
+    {g:'natal', fmt:'Quadradinhos', nome:'Estrela Dourada', desc:'6 quadradinhos: 3 Dourada e 3 Mediterrânea, em chocolate meio amargo 40%.', st:{f:'q',q:6,c:'40',s:'Do seu jeito',sq:{'Dourada':3,'Mediterrânea':3}}},
+    {g:'natal', fmt:'Barrinhas', nome:'Ceia Sortida', desc:'6 barrinhas sortidas com os sabores da casa, em chocolate meio amargo 40%.', st:{f:'b',q:6,c:'40',s:'Sortida'}},
+    {g:'natal', fmt:'Barrinhas', nome:'Noir de Natal', desc:'4 barrinhas: metade Noir e metade Pistache, em chocolate amargo 75%.', st:{f:'b',q:4,c:'75',s:'Meio a meio',s2:['Noir','Pistache']}},
+    {g:'natal', fmt:'Barra 55 g', nome:'Duo das Festas', desc:'Caixa com 2 barras de 55 g: Mediterrânea em meio amargo 40% e Dourada em chocolate branco.', st:{f:'t',q:2,c:'mx',c2:['40','br'],s:'Meio a meio',s2:['Mediterrânea','Dourada']}},
+    {g:'natal', fmt:'Barra 55 g', nome:'Lembrança de Natal', desc:'1 barra de 55 g sabor Avelã, em chocolate meio amargo 40%, no saquinho com etiqueta.', st:{f:'t',q:1,c:'40',s:'Do seu jeito',sq:{'Avelã':1}}}
+  ];
+  function aplica(p){ st.f=p.f; st.q=p.q; st.c=p.c; st.s=p.s; st.c2=(p.c2||['40','br']).slice(); st.s2=(p.s2||[]).slice(); st.sq=JSON.parse(JSON.stringify(p.sq||{})); st.mix=[]; }
+  function precoDe(p){ var bk = JSON.parse(JSON.stringify(st)); aplica(p); var v = preco(); for (var k in bk) st[k]=bk[k]; return v; }
+  ['pres','natal'].forEach(function(g){
+    var box = document.getElementById('prontas-'+g); if (!box) return;
+    box.innerHTML = PRONTAS.map(function(p,i){ if (p.g!==g) return ''; var v = precoDe(p.st);
+      return '<div class="pronta"><span class="pr-f">'+p.fmt+'</span><h3>'+p.nome+'</h3><p>'+p.desc+'</p><div class="pr-b"><b>'+(v?brl(v):'Sob consulta')+'</b><button type="button" class="pr-bt" data-pronta="'+i+'">Quero esta caixa</button></div></div>'; }).join('');
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-pronta]'); if (!b) return;
+    aplica(PRONTAS[+b.dataset.pronta].st); ADD = false; render(true);
+    var al = $('#monte'); if (window.__lenis) window.__lenis.scrollTo(al,{duration:1.6}); else al.scrollIntoView({behavior:'smooth'});
+  });
+  /* ===== sabores por formato ===== */
+  var SF = {q:['q-glow.jpg','Quadradinhos · ≈ 19 g cada','q4'], b:['b-fila.jpg','Barrinhas · ≈ 20 g cada','b4'], t:['tab-marm.jpg','Barra de 55 g · no saquinho com etiqueta','t1']};
+  var slug = function(x){ return x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'); };
+  function sabFmt(f){
+    window.AURE_SF = f;
+    document.querySelectorAll('.sab-fmt button').forEach(function(b){ b.classList.toggle('on', b.dataset.sf===f); });
+    var im = document.getElementById('sab-img'); im.src = SF[f][0]; im.alt = SF[f][1]; document.getElementById('sab-cap').textContent = SF[f][1];
+    document.querySelectorAll('.sbi').forEach(function(bt){
+      var k = bt.dataset.sabor, sp = bt.querySelector('.sp'), ph = bt.querySelector('.sb-img');
+      if (D.p[k+'|'+SF[f][2]+'|40']){ var m = Math.min.apply(null, ['40','75','br'].map(function(c){ return D.p[k+'|'+SF[f][2]+'|'+c]||9999; })); sp.innerHTML = '<small>a partir de</small>'+brl(m); }
+      if (ph){ ph.hidden = true; ph.onload = function(){ this.hidden = false; }; ph.onerror = function(){ this.hidden = true; }; ph.src = 'sabores/'+slug(k)+'-'+f+'.jpg'; }
+    });
+  }
+  document.querySelectorAll('.sab-fmt button').forEach(function(b){ b.addEventListener('click', function(){ sabFmt(b.dataset.sf); }); });
+  sabFmt('q');
   render(false);
   ['f-nome','f-tel','f-data','f-hora','f-pres','f-cart'].forEach(function(id){ var el=document.getElementById(id); el.addEventListener('input',function(){render(false);}); el.addEventListener('change',function(){render(false);}); });
 
