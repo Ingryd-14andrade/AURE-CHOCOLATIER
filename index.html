@@ -474,7 +474,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="monte">
     <div>
       <div class="modo vitrine" role="tablist" aria-label="Como você quer escolher"><button type="button" class="on" data-vitrine="monte">Monte a sua</button><button type="button" data-vitrine="pres">Presente</button><button type="button" data-vitrine="natal">Edição de Natal</button></div>
-      <div class="prontas modo-lista" id="modo-lista" hidden></div>
+      <div class="prontas modo-lista" id="modo-lista" hidden style="display:none"></div>
       <div class="grupo"><span class="rotulo">1 · Formato</span><div class="opcoes" id="g-fmt"><button class="op" data-f="q">Quadradinhos<small>≈ 19 g cada</small></button><button class="op" data-f="b">Barrinhas<small>≈ 20 g cada</small></button><button class="op" data-f="t">Barra 55 g<small>Tablete inteiro, com saquinho e etiqueta</small></button></div></div>
       <div class="grupo"><span class="rotulo">2 · Quantidade</span><div class="opcoes" id="g-q"><button class="op num" data-q="4">4</button><button class="op num" data-q="6">6</button><button class="op num" data-q="10">10</button><button class="op num" data-q="+">+10</button></div>
         <div class="qtd" id="qtd"><button data-d="-1" aria-label="Menos">−</button><b id="qn">12</b><button data-d="1" aria-label="Mais">+</button><span style="color:var(--suave);font-size:14px">chocolates · valor confirmado pelo WhatsApp</span></div></div>
@@ -727,11 +727,11 @@ void main(){
   function modo(m){
     document.querySelectorAll('.vitrine button').forEach(function(b){ b.classList.toggle('on', b.dataset.vitrine===m); });
     var lista = document.getElementById('modo-lista'), grupos = document.querySelectorAll('#monte .monte > div > .grupo');
-    if (m==='monte'){ lista.hidden = true; grupos.forEach(function(g){ g.style.display=''; }); }
+    if (m==='monte'){ lista.hidden = true; lista.style.display='none'; lista.innerHTML=''; grupos.forEach(function(g){ g.style.display=''; }); }
     else {
       lista.innerHTML = PRONTAS.map(function(p,i){ if (p.g!==m) return ''; var v = precoDe(p.st);
         return '<div class="pronta"><span class="pr-f">'+p.fmt+'</span><h3>'+p.nome+'</h3><p>'+p.desc+'</p><div class="pr-b"><b>'+(v?brl(v):'Sob consulta')+'</b><button type="button" class="pr-bt" data-pronta="'+i+'">Quero esta caixa</button></div></div>'; }).join('');
-      lista.hidden = false; grupos.forEach(function(g){ g.style.display='none'; });
+      lista.hidden = false; lista.style.display=''; grupos.forEach(function(g){ g.style.display='none'; });
     }
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   }
