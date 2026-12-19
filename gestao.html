@@ -737,14 +737,14 @@ function ntDesenha(g, e, W, mono){
   const par = (a,v,px,b) => { font(px,b); g.textAlign='left'; g.fillText(a,pad,y); g.textAlign='right'; g.fillText(v,R,y); g.textAlign='left'; y += px*1.3; };
   const fio = (m1,m2) => { y += m1||8; g.fillRect(pad,y,R-pad,2); y += (m2||14); };
   const sec = t => { y += 14; g.fillStyle = mono?'#000':'#7A1424'; txt(t,22,1,'left',27); g.fillStyle = '#000'; };
-  const rec = Math.max(0,(e.total||0)-(e.sinal||0)), n = e.num ? String(e.num).padStart(4,'0') : String(e.id).slice(-5).toUpperCase();
+  const pagoJa = Math.max(Number(e.sinal)||0, Number(e.pagoOnline&&e.pagoOnline.valor)||0), rec = Math.max(0,(e.total||0)-pagoJa), n = e.num ? String(e.num).padStart(4,'0') : String(e.id).slice(-5).toUpperCase();
   const cr = e.criado ? new Date(e.criado) : null, ok = cr && !isNaN(cr);
   g.fillStyle = '#000'; g.textBaseline = 'top';
   // logo Aure em bordô
   const BD = mono?'#000':'#7A1424', CZ = '"NtCinzel", "Cinzel", Georgia, serif';
-  if(NT.logo){ const LG = mono ? (NT.logoPB || NT.logo) : NT.logo, lw = 340, lh = lw*LG.height/LG.width; g.drawImage(LG,(W-lw)/2-14,y,lw,lh); y += lh+6; }
-  else { g.fillStyle = BD; g.textAlign='center'; g.font = '600 46px '+CZ; if('letterSpacing' in g) g.letterSpacing='10px'; g.fillText(String(marca()).toUpperCase(),W/2+5,y); y += 52;
-    if(sub()){ g.font = '400 15px '+CZ; if('letterSpacing' in g) g.letterSpacing='6px'; g.fillText(String(sub()).toUpperCase(),W/2+3,y); y += 24; }
+  if(false){ const LG = mono ? (NT.logoPB || NT.logo) : NT.logo, lw = 340, lh = lw*LG.height/LG.width; g.drawImage(LG,(W-lw)/2-14,y,lw,lh); y += lh+6; }
+  else { g.fillStyle = BD; g.textAlign='center'; g.font = '700 64px '+CZ; if('letterSpacing' in g) g.letterSpacing='12px'; g.fillText(String(marca()).toUpperCase(),W/2+6,y); y += 72;
+    if(sub()){ g.font = (mono?'700':'400')+' 19px '+CZ; if('letterSpacing' in g) g.letterSpacing='6px'; g.fillText(String(sub()).toUpperCase(),W/2+3,y); y += 24; }
     if('letterSpacing' in g) g.letterSpacing='0px'; g.textAlign='left'; }
   g.fillStyle = BD;
   y += 6; g.fillRect(pad,y,R-pad,3); y += 18; g.fillStyle = '#000';
@@ -755,14 +755,14 @@ function ntDesenha(g, e, W, mono){
   sec('Itens do pedido');
   if(ok){ txt('Data: '+cr.toLocaleDateString('pt-BR'),20,0,'left',25); txt('Hora: '+cr.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),20,0,'left',25); }
   fio(10,12);
-  const cQ = pad, cI = pad+62, wI = R-130-cI;
-  font(19,0); g.fillText('Qtd',cQ,y); g.fillText('Itens',cI,y); g.textAlign='right'; g.fillText('Preço',R,y); g.textAlign='left'; y += 25;
-  (e.itens||[]).forEach((i,k)=>{ if(k) fio(6,12);
-    const pp = String(i.nome||'').split(' · '), val = brl((i.preco||0)*(i.qtd||1)), y0 = y;
-    font(20,0); g.fillText(String(i.qtd||1),cQ,y); g.textAlign='right'; g.fillText(val,R,y); g.textAlign='left';
-    linhas(pp[0],wI).forEach(l=>{ font(20,0); g.fillText(l,cI,y); y += 25; });
-    if(pp.length>1){ font(17,0); linhas(pp.slice(1).join(' · '),wI+100).forEach(l=>{ g.fillStyle=mono?'#000':'#333'; g.fillText(l,cI,y); g.fillStyle='#000'; y += 22; }); }
-    if(y===y0) y += 25; });
+  const cI = pad+58, wI = R-cI;
+  { const ni = (e.itens||[]).reduce((t,i)=>t+(Number(i.qtd)||1),0); font(24,1); g.fillText('ITENS DO PEDIDO ('+ni+')',pad,y); y += 40; }
+  (e.itens||[]).forEach((i,k)=>{ if(k){ y += 6; g.fillRect(pad,y,R-pad,1); y += 20; }
+    const pp = String(i.nome||'').split(' · '), val = brl((i.preco||0)*(i.qtd||1));
+    font(26,1); g.fillText((i.qtd||1)+'x',pad,y);
+    linhas(pp[0],wI).forEach(l=>{ font(26,1); g.fillText(l,cI,y); y += 34; });
+    if(pp.length>1){ font(21,0); linhas(pp.slice(1).join(' · '),wI).forEach(l=>{ g.fillStyle=mono?'#000':'#333'; g.fillText(l,cI,y); g.fillStyle='#000'; y += 28; }); }
+    y += 4; font(25,1); g.textAlign='right'; g.fillText(val,R,y); g.textAlign='left'; y += 34; });
   fio(8,12);
   const its = e.itens||[], nIt = its.reduce((t,i)=>t+(Number(i.qtd)||1),0);
   const nCh = its.reduce((t,i)=>{ const m = String(i.nome||'').match(/(\d+)\s*(quadradinhos?|barrinhas?|barras?|bombons?|tabletes?)/i); return t + (Number(i.qtd)||1)*(m?Number(m[1]):0); },0);
@@ -770,8 +770,7 @@ function ntDesenha(g, e, W, mono){
   if(nCh) par('Chocolates', nCh+(nCh===1?' unidade':' unidades'),20);
   par('Total',brl(e.total),22,1);
   fio(6,12);
-  if(e.pagoOnline){ txt('Pago pelo site',20,0,'left',25); par('Valor pago',brl(e.pagoOnline.valor||0),20); }
-  par('Sinal pago',brl(e.sinal||0),20);
+  if(e.pagoOnline) par('Pago pelo site',brl(e.pagoOnline.valor||0),20); else par('Sinal pago',brl(e.sinal||0),20);
   par(e.status==='entregue'?'Pago':'A receber na retirada',brl(e.status==='entregue'?0:rec),24,1);
   fio(6,12);
   txt('Forma de pagamento',20,0,'left',30); par(e.pag||'A combinar',brl(e.total),20);
