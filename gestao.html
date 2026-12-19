@@ -764,7 +764,7 @@ function ntDesenha(g, e, W){
 const NT = {logo:null};
 function ntPrep(){ if(!NT.p) NT.p = Promise.all([
     (window.FontFace ? new FontFace('NtCinzel','url(/cinzel.ttf)',{weight:'400 900'}).load().then(f=>{ document.fonts.add(f); }).catch(()=>{}) : Promise.resolve()),
-    new Promise(r=>{ const i = new Image(); i.onload = ()=>{ NT.logo = i; r(); }; i.onerror = ()=>r(); i.src = '/nota-logo.png?v=2'; })
+    new Promise(r=>{ const i = new Image(); i.onload = ()=>{ NT.logo = i; r(); }; i.onerror = ()=>r(); i.src = '/nota-logo.png?v=3'; })
   ]); return NT.p; }
 function ntCanvas(e){
   const W = 576, t = document.createElement('canvas'); t.width = W; t.height = 4000;
