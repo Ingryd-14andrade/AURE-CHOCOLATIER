@@ -716,7 +716,7 @@ function ntDesenha(g, e, W){
   const txt = (t,px,b,al,lh) => { font(px,b); linhas(t,R-pad).forEach(l=>{ g.textAlign = al||'left'; g.fillText(l, al==='center'?W/2:al==='right'?R:pad, y); y += lh||px*1.25; }); g.textAlign = 'left'; };
   const par = (a,v,px,b) => { font(px,b); g.textAlign='left'; g.fillText(a,pad,y); g.textAlign='right'; g.fillText(v,R,y); g.textAlign='left'; y += px*1.3; };
   const fio = (m1,m2) => { y += m1||8; g.fillRect(pad,y,R-pad,2); y += (m2||14); };
-  const sec = t => { y += 14; g.fillStyle = '#7A1424'; txt(t,22,1,'center',27); g.fillStyle = '#000'; };
+  const sec = t => { y += 14; g.fillStyle = '#7A1424'; txt(t,22,1,'left',27); g.fillStyle = '#000'; };
   const rec = Math.max(0,(e.total||0)-(e.sinal||0)), n = e.num ? String(e.num).padStart(4,'0') : String(e.id).slice(-5).toUpperCase();
   const cr = e.criado ? new Date(e.criado) : null, ok = cr && !isNaN(cr);
   g.fillStyle = '#000'; g.textBaseline = 'top';
