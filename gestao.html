@@ -722,10 +722,11 @@ function ntDesenha(g, e, W){
   g.fillStyle = '#000'; g.textBaseline = 'top';
   // logo Aure em bordô
   const BD = '#7A1424', CZ = '"NtCinzel", "Cinzel", Georgia, serif';
-  if(NT.logo){ const lw = 150, lh = lw*NT.logo.height/NT.logo.width; g.drawImage(NT.logo,(W-lw)/2,y,lw,lh); y += lh+8; }
-  g.fillStyle = BD; g.textAlign='center'; g.font = '600 46px '+CZ; if('letterSpacing' in g) g.letterSpacing='10px'; g.fillText(String(marca()).toUpperCase(),W/2+5,y); y += 52;
-  if(sub()){ g.font = '400 15px '+CZ; if('letterSpacing' in g) g.letterSpacing='6px'; g.fillText(String(sub()).toUpperCase(),W/2+3,y); y += 24; }
-  if('letterSpacing' in g) g.letterSpacing='0px'; g.textAlign='left';
+  if(NT.logo){ const lw = 330, lh = lw*NT.logo.height/NT.logo.width; g.drawImage(NT.logo,(W-lw)/2,y,lw,lh); y += lh+6; }
+  else { g.fillStyle = BD; g.textAlign='center'; g.font = '600 46px '+CZ; if('letterSpacing' in g) g.letterSpacing='10px'; g.fillText(String(marca()).toUpperCase(),W/2+5,y); y += 52;
+    if(sub()){ g.font = '400 15px '+CZ; if('letterSpacing' in g) g.letterSpacing='6px'; g.fillText(String(sub()).toUpperCase(),W/2+3,y); y += 24; }
+    if('letterSpacing' in g) g.letterSpacing='0px'; g.textAlign='left'; }
+  g.fillStyle = BD;
   y += 6; g.fillRect(pad,y,R-pad,3); y += 18; g.fillStyle = '#000';
   g.fillStyle = BD; txt('Pedido '+n,28,1,'center',33); g.fillStyle = '#000'; txt('Retirada no local',18,1,'center',22);
   sec('Loja'); txt((marca()||'Aure')+' '+(sub()||'')+' · '+(S.cfg.whats||'(27) 98146-2361'),20,0,'left',25);
@@ -763,7 +764,7 @@ function ntDesenha(g, e, W){
 const NT = {logo:null};
 function ntPrep(){ if(!NT.p) NT.p = Promise.all([
     (window.FontFace ? new FontFace('NtCinzel','url(/cinzel.ttf)',{weight:'400 900'}).load().then(f=>{ document.fonts.add(f); }).catch(()=>{}) : Promise.resolve()),
-    new Promise(r=>{ const i = new Image(); i.onload = ()=>{ NT.logo = i; r(); }; i.onerror = ()=>r(); i.src = '/nota-logo.png'; })
+    new Promise(r=>{ const i = new Image(); i.onload = ()=>{ NT.logo = i; r(); }; i.onerror = ()=>r(); i.src = '/nota-logo.png?v=2'; })
   ]); return NT.p; }
 function ntCanvas(e){
   const W = 576, t = document.createElement('canvas'); t.width = W; t.height = 4000;
