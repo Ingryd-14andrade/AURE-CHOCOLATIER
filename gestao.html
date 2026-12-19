@@ -708,21 +708,21 @@ function telaLogin(){
 }
 function fecharLogin(){ const el = $('#login'); if(el) el.remove(); }
 /* notinha · estilo cupom do iFood (80 mm) */
-function ntDesenha(g, e, W){
+function ntDesenha(g, e, W, mono){
   const pad = 26, F = 'Arial, Helvetica, sans-serif', R = W-pad;
   let y = 24;
-  const font = (px,b) => { g.font = (b?'bold ':'')+px+'px '+F; };
+  const font = (px,b) => { g.font = (b||mono?'bold ':'')+(mono?Math.round(px*1.08):px)+'px '+F; };
   const linhas = (t,max) => { const out = []; let cur = ''; String(t||'').split(/\s+/).forEach(w=>{ if(!w) return; const tt = cur ? cur+' '+w : w; if(g.measureText(tt).width > max && cur){ out.push(cur); cur = w; } else cur = tt; }); if(cur) out.push(cur); return out.length?out:['']; };
   const txt = (t,px,b,al,lh) => { font(px,b); linhas(t,R-pad).forEach(l=>{ g.textAlign = al||'left'; g.fillText(l, al==='center'?W/2:al==='right'?R:pad, y); y += lh||px*1.25; }); g.textAlign = 'left'; };
   const par = (a,v,px,b) => { font(px,b); g.textAlign='left'; g.fillText(a,pad,y); g.textAlign='right'; g.fillText(v,R,y); g.textAlign='left'; y += px*1.3; };
   const fio = (m1,m2) => { y += m1||8; g.fillRect(pad,y,R-pad,2); y += (m2||14); };
-  const sec = t => { y += 14; g.fillStyle = '#7A1424'; txt(t,22,1,'left',27); g.fillStyle = '#000'; };
+  const sec = t => { y += 14; g.fillStyle = mono?'#000':'#7A1424'; txt(t,22,1,'left',27); g.fillStyle = '#000'; };
   const rec = Math.max(0,(e.total||0)-(e.sinal||0)), n = e.num ? String(e.num).padStart(4,'0') : String(e.id).slice(-5).toUpperCase();
   const cr = e.criado ? new Date(e.criado) : null, ok = cr && !isNaN(cr);
   g.fillStyle = '#000'; g.textBaseline = 'top';
   // logo Aure em bordô
-  const BD = '#7A1424', CZ = '"NtCinzel", "Cinzel", Georgia, serif';
-  if(NT.logo){ const lw = 340, lh = lw*NT.logo.height/NT.logo.width; g.drawImage(NT.logo,(W-lw)/2-14,y,lw,lh); y += lh+6; }
+  const BD = mono?'#000':'#7A1424', CZ = '"NtCinzel", "Cinzel", Georgia, serif';
+  if(NT.logo){ const LG = mono ? (NT.logoPB || NT.logo) : NT.logo, lw = 340, lh = lw*LG.height/LG.width; g.drawImage(LG,(W-lw)/2-14,y,lw,lh); y += lh+6; }
   else { g.fillStyle = BD; g.textAlign='center'; g.font = '600 46px '+CZ; if('letterSpacing' in g) g.letterSpacing='10px'; g.fillText(String(marca()).toUpperCase(),W/2+5,y); y += 52;
     if(sub()){ g.font = '400 15px '+CZ; if('letterSpacing' in g) g.letterSpacing='6px'; g.fillText(String(sub()).toUpperCase(),W/2+3,y); y += 24; }
     if('letterSpacing' in g) g.letterSpacing='0px'; g.textAlign='left'; }
@@ -741,7 +741,7 @@ function ntDesenha(g, e, W){
     const pp = String(i.nome||'').split(' · '), val = brl((i.preco||0)*(i.qtd||1)), y0 = y;
     font(20,0); g.fillText(String(i.qtd||1),cQ,y); g.textAlign='right'; g.fillText(val,R,y); g.textAlign='left';
     linhas(pp[0],wI).forEach(l=>{ font(20,0); g.fillText(l,cI,y); y += 25; });
-    if(pp.length>1){ font(17,0); linhas(pp.slice(1).join(' · '),wI+100).forEach(l=>{ g.fillStyle='#333'; g.fillText(l,cI,y); g.fillStyle='#000'; y += 22; }); }
+    if(pp.length>1){ font(17,0); linhas(pp.slice(1).join(' · '),wI+100).forEach(l=>{ g.fillStyle=mono?'#000':'#333'; g.fillText(l,cI,y); g.fillStyle='#000'; y += 22; }); }
     if(y===y0) y += 25; });
   fio(8,12);
   const its = e.itens||[], nIt = its.reduce((t,i)=>t+(Number(i.qtd)||1),0);
@@ -766,34 +766,38 @@ function ntPrep(){ if(!NT.p) NT.p = Promise.all([
     (window.FontFace ? new FontFace('NtCinzel','url(/cinzel.ttf)',{weight:'400 900'}).load().then(f=>{ document.fonts.add(f); }).catch(()=>{}) : Promise.resolve()),
     new Promise(r=>{ const i = new Image(); i.onload = ()=>{ NT.logo = i; r(); }; i.onerror = ()=>r(); i.src = '/nota-logo.png?v=3'; })
   ]); return NT.p; }
-function ntCanvas(e){
+function ntCanvas(e, mono){
   const W = 576, t = document.createElement('canvas'); t.width = W; t.height = 4000;
-  const h = Math.ceil(ntDesenha(t.getContext('2d'), e, W));
+  const h = Math.ceil(ntDesenha(t.getContext('2d'), e, W, mono));
   const c = document.createElement('canvas'); c.width = W; c.height = h; const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0,0,W,h); ntDesenha(g, e, W);
+  g.fillStyle = '#fff'; g.fillRect(0,0,W,h); ntDesenha(g, e, W, mono);
+  if(mono){ const d = g.getImageData(0,0,W,h), p = d.data; for(let i=0;i<p.length;i+=4){ const v = 0.3*p[i]+0.59*p[i+1]+0.11*p[i+2] < 165 ? 0 : 255; p[i]=p[i+1]=p[i+2]=v; p[i+3]=255; } g.putImageData(d,0,0); }
   return c;
 }
+function ntLogoPB(){ const i = NT.logo; if(!i || NT.logoPB) return; const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i,0,0);
+  const d = g.getImageData(0,0,c.width,c.height), p = d.data; for(let k=0;k<p.length;k+=4){ const v = 0.3*p[k]+0.59*p[k+1]+0.11*p[k+2] < 205 ? 0 : 255; p[k]=p[k+1]=p[k+2]=v; } g.putImageData(d,0,0); NT.logoPB = c; }
 async function notinha(id){
   const e = S.enc[id]; if(!e) return;
-  try{ await ntPrep(); }catch(x){}
-  const c = ntCanvas(e), url = c.toDataURL('image/png'), n = e.num ? String(e.num) : String(id).slice(-5).toUpperCase();
-  UI.ntImg = {url, nome:'Notinha-'+n+'.png', canvas:c};
-  sheet('Notinha · pedido #'+n, `<div style="background:#f3ece4;border-radius:22px;padding:14px;max-height:56vh;overflow:auto"><img src="${url}" alt="Notinha do pedido" style="display:block;width:100%;max-width:360px;margin:0 auto;border-radius:6px;box-shadow:0 6px 20px -10px rgba(0,0,0,.35)"></div>
-    <div class="two"><button class="btn p" data-act="nt-share">🧾 IMPRIMIR / ENVIAR</button><button class="btn" data-act="nt-baixar">BAIXAR</button></div>
-    <div class="note">No celular, toque em <b>Imprimir / Enviar</b> e escolha a impressora (ou o app da impressora térmica) ou o WhatsApp.</div>`);
+  try{ await ntPrep(); ntLogoPB(); }catch(x){}
+  const c = ntCanvas(e), pb = ntCanvas(e,true), n = e.num ? String(e.num) : String(id).slice(-5).toUpperCase();
+  UI.ntImg = {url:c.toDataURL('image/png'), nome:'Notinha-'+n+'.png', canvas:c, pb, pbUrl:pb.toDataURL('image/png'), nomePB:'Notinha-'+n+'-impressao.png'};
+  sheet('Notinha · pedido #'+n, `<div style="background:#f3ece4;border-radius:22px;padding:14px;max-height:52vh;overflow:auto"><img src="${UI.ntImg.url}" alt="Notinha do pedido" style="display:block;width:100%;max-width:360px;margin:0 auto;border-radius:6px;box-shadow:0 6px 20px -10px rgba(0,0,0,.35)"></div>
+    <div class="two"><button class="btn p" data-act="nt-print">🖨️ IMPRIMIR</button><button class="btn" data-act="nt-share">💬 ENVIAR</button></div>
+    <button class="btn" data-act="nt-baixar">BAIXAR</button>
+    <div class="note"><b>Imprimir</b> sai em preto puro e letras mais fortes, próprio para impressora térmica. <b>Enviar</b> manda a versão colorida (WhatsApp, por exemplo).</div>`);
 }
-async function ntShare(){
+async function ntShare(pb){
   const d = UI.ntImg; if(!d) return;
   try{
-    const blob = await new Promise(r=>d.canvas.toBlob(r,'image/png')), f = new File([blob], d.nome, {type:'image/png'});
+    const cv = pb ? d.pb : d.canvas, blob = await new Promise(r=>cv.toBlob(r,'image/png')), f = new File([blob], pb ? d.nomePB : d.nome, {type:'image/png'});
     if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:d.nome}); return; }
   }catch(x){ if(x && x.name==='AbortError') return; }
-  ntImprimir();
+  ntImprimir(pb);
 }
-function ntImprimir(){
+function ntImprimir(pb){
   const d = UI.ntImg; if(!d) return;
   let el = $('#nota'); if(!el){ el = document.createElement('div'); el.id = 'nota'; document.body.appendChild(el); }
-  el.innerHTML = `<img src="${d.url}" style="width:72mm;display:block">`;
+  el.innerHTML = `<img src="${pb ? d.pbUrl : d.url}" style="width:72mm;display:block">`;
   document.body.classList.add('imprimindo');
   setTimeout(()=>{ try{ window.print(); }catch(x){} setTimeout(()=>document.body.classList.remove('imprimindo'),600); },120);
 }
@@ -2047,7 +2051,7 @@ const A = {
   'pt-ver':d=>verComposicao(d.s,d.q), 'pt-editar':()=>editarCustos(),
   'pt-salvar':()=>salvarPrecos(false), 'pt-padrao':(d,el)=>{ if(!arm('ptp')){ el.textContent = 'toque de novo para confirmar'; return; } salvarPrecos(true); },
   'fid-tg':async()=>{ if(fidTem()){ localStorage.removeItem('aure-faceid'); toast('Face ID desligado'); later(); return; } try{ await fidCriar(); toast('Face ID ativado ✨'); }catch(x){ toast('Não deu pra ativar o Face ID aqui'); } later(); },
-  nota:d=>notinha(d.id), 'nt-share':()=>ntShare(), 'nt-baixar':()=>ntBaixar(), sair:async()=>{ try{ await firebase.auth().signOut(); }catch(e){} location.reload(); },
+  nota:d=>notinha(d.id), 'nt-share':()=>ntShare(false), 'nt-print':()=>ntShare(true), 'nt-baixar':()=>ntBaixar(), sair:async()=>{ try{ await firebase.auth().signOut(); }catch(e){} location.reload(); },
   'est-sinal':async (d,el)=>{ el.disabled = true; const e = clone(S.enc[d.id]); e.visto = true; e.sinal = Math.round((e.total||0)/2*100)/100; await put('encomendas',e.id,e); toast('Sinal registrado · vai para produção'); },
   'est-pronta':async (d,el)=>{ el.disabled = true; const e = clone(S.enc[d.id]); e.status = 'pronta'; await put('encomendas',e.id,e); try{ await baixaPedido(e.id); }catch(x){} toast('Pronto · estoque atualizado'); },
   'est-entregue':async (d,el)=>{ el.disabled = true; try{ await entregarDireto(d.id); toast('Entregue e registrado como venda ✓'); }catch(e){ el.disabled = false; } },
