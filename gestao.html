@@ -707,51 +707,58 @@ function telaLogin(){
     catch(x){ er.textContent = /password|credential|user/.test(x.code||'') ? 'E-mail ou senha não conferem' : 'Não consegui entrar. Verifique a internet.'; } });
 }
 function fecharLogin(){ const el = $('#login'); if(el) el.remove(); }
-/* notinha · estilo cupom térmico (80 mm) */
-function ntLinhas(e){
-  const W = 32, L = [], rep = c => c.repeat(W);
-  const cen = t => { t = String(t); const p = Math.max(0,Math.floor((W-t.length)/2)); return ' '.repeat(p)+t; };
-  const lr = (a,b) => { a = String(a); b = String(b); const sp = W-a.length-b.length; return sp>=1 ? a+' '.repeat(sp)+b : null; };
-  const wrap = (t,ind) => { const out = []; let cur = ''; String(t).split(/\s+/).forEach(w=>{ if(!w) return; if((cur+' '+w).trim().length > W-ind){ if(cur) out.push(' '.repeat(ind)+cur); cur = w; } else cur = (cur+' '+w).trim(); }); if(cur) out.push(' '.repeat(ind)+cur); return out; };
-  const par = (a,b,bold) => { const x = lr(a,b); if(x) L.push([x,bold]); else { wrap(a,0).forEach(l=>L.push([l,bold])); L.push([' '.repeat(Math.max(0,W-String(b).length))+b,bold]); } };
+/* notinha · estilo cupom do iFood (80 mm) */
+function ntDesenha(g, e, W){
+  const pad = 26, F = 'Arial, Helvetica, sans-serif', R = W-pad;
+  let y = 24;
+  const font = (px,b) => { g.font = (b?'bold ':'')+px+'px '+F; };
+  const linhas = (t,max) => { const out = []; let cur = ''; String(t||'').split(/\s+/).forEach(w=>{ if(!w) return; const tt = cur ? cur+' '+w : w; if(g.measureText(tt).width > max && cur){ out.push(cur); cur = w; } else cur = tt; }); if(cur) out.push(cur); return out.length?out:['']; };
+  const txt = (t,px,b,al,lh) => { font(px,b); linhas(t,R-pad).forEach(l=>{ g.textAlign = al||'left'; g.fillText(l, al==='center'?W/2:al==='right'?R:pad, y); y += lh||px*1.25; }); g.textAlign = 'left'; };
+  const par = (a,v,px,b) => { font(px,b); g.textAlign='left'; g.fillText(a,pad,y); g.textAlign='right'; g.fillText(v,R,y); g.textAlign='left'; y += px*1.3; };
+  const fio = (m1,m2) => { y += m1||8; g.fillRect(pad,y,R-pad,2); y += (m2||14); };
+  const sec = t => { y += 14; txt(t,22,1,'center',27); };
   const rec = Math.max(0,(e.total||0)-(e.sinal||0)), n = e.num ? String(e.num).padStart(4,'0') : String(e.id).slice(-5).toUpperCase();
-  const cr = e.criado ? new Date(e.criado) : null, dh = cr && !isNaN(cr) ? cr.toLocaleDateString('pt-BR')+' '+cr.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '';
-  L.push([cen(String(marca()).toUpperCase()),'h']); if(sub()) L.push([cen(String(sub()).toUpperCase()),0]);
-  L.push([cen(S.cfg.whats||'(27) 98146-2361'),0]); L.push([rep('-'),0]);
-  L.push([cen('PEDIDO #'+n),'h']); if(dh) L.push([cen('Feito em '+dh),0]);
-  L.push([rep('='),0]);
-  L.push(['RETIRADA',1]); L.push([(diaTxt(e.entrega)||'a combinar')+(horaDe(e)?' · '+horaDe(e):''),1]);
-  L.push(['Retirada no local',0]); L.push([rep('-'),0]);
-  L.push(['CLIENTE: '+(e.cliente||'—'),1]); if(e.tel) L.push(['TEL: '+e.tel,0]);
-  L.push([rep('='),0]);
-  L.push([lr('QTD ITEM','VALOR'),1]); L.push([rep('-'),0]);
-  (e.itens||[]).forEach(i=>{ const pp = String(i.nome||'').split(' · '), q = (i.qtd||1)+'x ';
-    const val = brl((i.preco||0)*(i.qtd||1));
-    const t = wrap(q+pp[0],0); t.forEach((l,k)=>{ if(k===t.length-1){ const x = lr(l,val); if(x) L.push([x,1]); else { L.push([l,1]); L.push([' '.repeat(W-val.length)+val,1]); } } else L.push([l,1]); });
-    if(pp.length>1) wrap(pp.slice(1).join(' · '),3).forEach(l=>L.push([l,0]));
-    L.push(['',0]); });
-  L.push([rep('-'),0]);
-  par('Total do pedido',brl(e.total)); par('Sinal pago',brl(e.sinal||0));
-  if(e.pagoOnline) par('Pago pelo site',brl(e.pagoOnline.valor||0));
-  L.push([rep('-'),0]);
-  par(e.status==='entregue'?'PAGO':'A RECEBER',brl(e.status==='entregue'?0:rec),'h');
-  if(e.pag) L.push(['Pagamento: '+e.pag,0]);
-  if(e.presente){ L.push([rep('='),0]); L.push(['PRESENTE',1]); if(e.cartao) wrap('Cartão: '+e.cartao,0).forEach(l=>L.push([l,0])); }
-  if(e.obs){ L.push([rep('='),0]); L.push(['OBSERVAÇÕES',1]); wrap(e.obs,0).forEach(l=>L.push([l,0])); }
-  L.push([rep('='),0]); L.push([cen('Feito à mão, com carinho.'),0]); L.push([cen('Obrigada pela preferência!'),0]);
-  return L;
+  const cr = e.criado ? new Date(e.criado) : null, ok = cr && !isNaN(cr);
+  g.fillStyle = '#000'; g.textBaseline = 'top';
+  // logo
+  font(46,1); g.textAlign='center'; if('letterSpacing' in g) g.letterSpacing='10px'; g.fillText(String(marca()).toUpperCase(),W/2+5,y); y += 52;
+  if(sub()){ font(15,0); if('letterSpacing' in g) g.letterSpacing='6px'; g.fillText(String(sub()).toUpperCase(),W/2+3,y); y += 22; }
+  if('letterSpacing' in g) g.letterSpacing='0px'; g.textAlign='left';
+  fio(6,16);
+  txt('Pedido '+n,28,1,'center',33); txt('Retirada no local',18,1,'center',22);
+  sec('Loja'); txt((marca()||'Aure')+' '+(sub()||'')+' · '+(S.cfg.whats||'(27) 98146-2361'),20,0,'left',25);
+  sec('Cliente'); txt('Nome: '+(e.cliente||'—'),20,0,'left',25); if(e.tel) txt('Telefone: '+e.tel,20,0,'left',25);
+  sec('Retirada'); txt('Data: '+(diaTxt(e.entrega)||'a combinar'),20,0,'left',25); if(horaDe(e)) txt('Hora: '+horaDe(e),20,0,'left',25);
+  sec('Itens do pedido');
+  if(ok){ txt('Data: '+cr.toLocaleDateString('pt-BR'),20,0,'left',25); txt('Hora: '+cr.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),20,0,'left',25); }
+  fio(10,12);
+  const cQ = pad, cI = pad+62, wI = R-130-cI;
+  font(19,0); g.fillText('Qtd',cQ,y); g.fillText('Itens',cI,y); g.textAlign='right'; g.fillText('Preço',R,y); g.textAlign='left'; y += 25;
+  (e.itens||[]).forEach((i,k)=>{ if(k) fio(6,12);
+    const pp = String(i.nome||'').split(' · '), val = brl((i.preco||0)*(i.qtd||1)), y0 = y;
+    font(20,0); g.fillText(String(i.qtd||1),cQ,y); g.textAlign='right'; g.fillText(val,R,y); g.textAlign='left';
+    linhas(pp[0],wI).forEach(l=>{ font(20,0); g.fillText(l,cI,y); y += 25; });
+    if(pp.length>1){ font(17,0); linhas(pp.slice(1).join(' · '),wI+100).forEach(l=>{ g.fillStyle='#333'; g.fillText(l,cI,y); g.fillStyle='#000'; y += 22; }); }
+    if(y===y0) y += 25; });
+  fio(8,12);
+  par('Itens do pedido',brl(e.total),20); par('Total',brl(e.total),22,1);
+  fio(6,12);
+  if(e.pagoOnline){ txt('Pago pelo site',20,0,'left',25); par('Valor pago',brl(e.pagoOnline.valor||0),20); }
+  par('Sinal pago',brl(e.sinal||0),20);
+  par(e.status==='entregue'?'Pago':'A receber na retirada',brl(e.status==='entregue'?0:rec),24,1);
+  fio(6,12);
+  txt('Forma de pagamento',20,0,'left',30); par(e.pag||'A combinar',brl(e.total),20);
+  if(e.presente){ fio(6,12); txt('Presente',20,1,'left',25); if(e.cartao) txt('Cartão: '+e.cartao,20,0,'left',25); }
+  if(e.obs){ fio(6,12); txt('Observação',20,1,'left',25); txt(e.obs,20,0,'left',25); }
+  fio(8,18);
+  txt('Feito à mão, com carinho.',18,0,'center',23); txt('Obrigada pela preferência!',18,0,'center',23);
+  return y+20;
 }
 function ntCanvas(e){
-  const L = ntLinhas(e), W = 576, pad = 24, lh = 30, lhH = 44;
-  const h = pad*2 + L.reduce((s,l)=>s+(l[1]==='h'?lhH:lh),0) + 20;
+  const W = 576, t = document.createElement('canvas'); t.width = W; t.height = 4000;
+  const h = Math.ceil(ntDesenha(t.getContext('2d'), e, W));
   const c = document.createElement('canvas'); c.width = W; c.height = h; const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0,0,W,h); g.fillStyle = '#000'; g.textBaseline = 'top';
-  let y = pad;
-  L.forEach(([t,b])=>{ const big = b==='h';
-    g.font = (b?'bold ':'')+(big?'30px':'22px')+' "Courier New", Courier, monospace';
-    if(big){ const tt = t.trim(), w = g.measureText(tt).width; if(/\s{2,}/.test(t.trim())){ g.font='bold 27px "Courier New", Courier, monospace'; const cw = (W-pad*2)/32; [...t].forEach((ch,k)=>g.fillText(ch,pad+k*cw,y+6)); } else g.fillText(tt,(W-w)/2,y); }
-    else { const cw = (W-pad*2)/32; [...t].forEach((ch,k)=>g.fillText(ch,pad+k*cw,y)); }
-    y += big?lhH:lh; });
+  g.fillStyle = '#fff'; g.fillRect(0,0,W,h); ntDesenha(g, e, W);
   return c;
 }
 function notinha(id){
