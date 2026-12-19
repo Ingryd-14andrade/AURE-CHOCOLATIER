@@ -707,24 +707,77 @@ function telaLogin(){
     catch(x){ er.textContent = /password|credential|user/.test(x.code||'') ? 'E-mail ou senha não conferem' : 'Não consegui entrar. Verifique a internet.'; } });
 }
 function fecharLogin(){ const el = $('#login'); if(el) el.remove(); }
-/* notinha */
+/* notinha · estilo cupom térmico (80 mm) */
+function ntLinhas(e){
+  const W = 32, L = [], rep = c => c.repeat(W);
+  const cen = t => { t = String(t); const p = Math.max(0,Math.floor((W-t.length)/2)); return ' '.repeat(p)+t; };
+  const lr = (a,b) => { a = String(a); b = String(b); const sp = W-a.length-b.length; return sp>=1 ? a+' '.repeat(sp)+b : null; };
+  const wrap = (t,ind) => { const out = []; let cur = ''; String(t).split(/\s+/).forEach(w=>{ if(!w) return; if((cur+' '+w).trim().length > W-ind){ if(cur) out.push(' '.repeat(ind)+cur); cur = w; } else cur = (cur+' '+w).trim(); }); if(cur) out.push(' '.repeat(ind)+cur); return out; };
+  const par = (a,b,bold) => { const x = lr(a,b); if(x) L.push([x,bold]); else { wrap(a,0).forEach(l=>L.push([l,bold])); L.push([' '.repeat(Math.max(0,W-String(b).length))+b,bold]); } };
+  const rec = Math.max(0,(e.total||0)-(e.sinal||0)), n = e.num ? String(e.num).padStart(4,'0') : String(e.id).slice(-5).toUpperCase();
+  const cr = e.criado ? new Date(e.criado) : null, dh = cr && !isNaN(cr) ? cr.toLocaleDateString('pt-BR')+' '+cr.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '';
+  L.push([cen(String(marca()).toUpperCase()),'h']); if(sub()) L.push([cen(String(sub()).toUpperCase()),0]);
+  L.push([cen(S.cfg.whats||'(27) 98146-2361'),0]); L.push([rep('-'),0]);
+  L.push([cen('PEDIDO #'+n),'h']); if(dh) L.push([cen('Feito em '+dh),0]);
+  L.push([rep('='),0]);
+  L.push(['RETIRADA',1]); L.push([(diaTxt(e.entrega)||'a combinar')+(horaDe(e)?' · '+horaDe(e):''),1]);
+  L.push(['Retirada no local',0]); L.push([rep('-'),0]);
+  L.push(['CLIENTE: '+(e.cliente||'—'),1]); if(e.tel) L.push(['TEL: '+e.tel,0]);
+  L.push([rep('='),0]);
+  L.push([lr('QTD ITEM','VALOR'),1]); L.push([rep('-'),0]);
+  (e.itens||[]).forEach(i=>{ const pp = String(i.nome||'').split(' · '), q = (i.qtd||1)+'x ';
+    const val = brl((i.preco||0)*(i.qtd||1));
+    const t = wrap(q+pp[0],0); t.forEach((l,k)=>{ if(k===t.length-1){ const x = lr(l,val); if(x) L.push([x,1]); else { L.push([l,1]); L.push([' '.repeat(W-val.length)+val,1]); } } else L.push([l,1]); });
+    if(pp.length>1) wrap(pp.slice(1).join(' · '),3).forEach(l=>L.push([l,0]));
+    L.push(['',0]); });
+  L.push([rep('-'),0]);
+  par('Total do pedido',brl(e.total)); par('Sinal pago',brl(e.sinal||0));
+  if(e.pagoOnline) par('Pago pelo site',brl(e.pagoOnline.valor||0));
+  L.push([rep('-'),0]);
+  par(e.status==='entregue'?'PAGO':'A RECEBER',brl(e.status==='entregue'?0:rec),'h');
+  if(e.pag) L.push(['Pagamento: '+e.pag,0]);
+  if(e.presente){ L.push([rep('='),0]); L.push(['PRESENTE',1]); if(e.cartao) wrap('Cartão: '+e.cartao,0).forEach(l=>L.push([l,0])); }
+  if(e.obs){ L.push([rep('='),0]); L.push(['OBSERVAÇÕES',1]); wrap(e.obs,0).forEach(l=>L.push([l,0])); }
+  L.push([rep('='),0]); L.push([cen('Feito à mão, com carinho.'),0]); L.push([cen('Obrigada pela preferência!'),0]);
+  return L;
+}
+function ntCanvas(e){
+  const L = ntLinhas(e), W = 576, pad = 24, lh = 30, lhH = 44;
+  const h = pad*2 + L.reduce((s,l)=>s+(l[1]==='h'?lhH:lh),0) + 20;
+  const c = document.createElement('canvas'); c.width = W; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0,0,W,h); g.fillStyle = '#000'; g.textBaseline = 'top';
+  let y = pad;
+  L.forEach(([t,b])=>{ const big = b==='h';
+    g.font = (b?'bold ':'')+(big?'30px':'22px')+' "Courier New", Courier, monospace';
+    if(big){ const tt = t.trim(), w = g.measureText(tt).width; if(/\s{2,}/.test(t.trim())){ g.font='bold 27px "Courier New", Courier, monospace'; const cw = (W-pad*2)/32; [...t].forEach((ch,k)=>g.fillText(ch,pad+k*cw,y+6)); } else g.fillText(tt,(W-w)/2,y); }
+    else { const cw = (W-pad*2)/32; [...t].forEach((ch,k)=>g.fillText(ch,pad+k*cw,y)); }
+    y += big?lhH:lh; });
+  return c;
+}
 function notinha(id){
   const e = S.enc[id]; if(!e) return;
-  const rec = Math.max(0,(e.total||0)-(e.sinal||0)), n = e.num ? String(e.num) : String(id).slice(-5).toUpperCase();
-  let el = $('#nota'); if(!el){ el = document.createElement('div'); el.id = 'nota'; document.body.appendChild(el); }
-  el.innerHTML = `<div class="nt-c"><b>AURE</b><small>CHOCOLATIER</small></div>
-    <div class="nt-l">Pedido #${esc(n)}</div>
-    <div class="nt-g"><span>Cliente</span><b>${esc(e.cliente||'')}</b></div>
-    <div class="nt-g"><span>Retirada</span><b>${esc(diaTxt(e.entrega))}${horaDe(e)?' · '+esc(horaDe(e)):''}</b></div>
-    <hr>${(e.itens||[]).map(i=>`<div class="nt-i"><span>${i.qtd}× ${esc(i.nome)}</span><b>${brl((i.preco||0)*(i.qtd||1))}</b></div>`).join('')}<hr>
-    <div class="nt-i"><span>Total</span><b>${brl(e.total)}</b></div>
-    <div class="nt-i"><span>Sinal pago</span><b>${brl(e.sinal||0)}</b></div>
-    <div class="nt-i nt-big"><span>${e.status==='entregue'?'Pago':'A receber'}</span><b>${brl(e.status==='entregue'?0:rec)}</b></div>
-    ${e.presente?`<hr><div class="nt-o">🎁 Presente${e.cartao?' · cartão: '+esc(e.cartao):''}</div>`:''}${e.obs?`<hr><div class="nt-o">${esc(e.obs)}</div>`:''}
-    <div class="nt-c nt-f">Feito à mão, com carinho.<br>Obrigada pela preferência!</div>`;
-  document.body.classList.add('imprimindo');
-  setTimeout(()=>{ try{ window.print(); }catch(x){} setTimeout(()=>document.body.classList.remove('imprimindo'),400); },60);
+  const c = ntCanvas(e), url = c.toDataURL('image/png'), n = e.num ? String(e.num) : String(id).slice(-5).toUpperCase();
+  UI.ntImg = {url, nome:'Notinha-'+n+'.png', canvas:c};
+  sheet('Notinha · pedido #'+n, `<div style="background:#f3ece4;border-radius:22px;padding:14px;max-height:56vh;overflow:auto"><img src="${url}" alt="Notinha do pedido" style="display:block;width:100%;max-width:360px;margin:0 auto;border-radius:6px;box-shadow:0 6px 20px -10px rgba(0,0,0,.35)"></div>
+    <div class="two"><button class="btn p" data-act="nt-share">🧾 IMPRIMIR / ENVIAR</button><button class="btn" data-act="nt-baixar">BAIXAR</button></div>
+    <div class="note">No celular, toque em <b>Imprimir / Enviar</b> e escolha a impressora (ou o app da impressora térmica) ou o WhatsApp.</div>`);
 }
+async function ntShare(){
+  const d = UI.ntImg; if(!d) return;
+  try{
+    const blob = await new Promise(r=>d.canvas.toBlob(r,'image/png')), f = new File([blob], d.nome, {type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:d.nome}); return; }
+  }catch(x){ if(x && x.name==='AbortError') return; }
+  ntImprimir();
+}
+function ntImprimir(){
+  const d = UI.ntImg; if(!d) return;
+  let el = $('#nota'); if(!el){ el = document.createElement('div'); el.id = 'nota'; document.body.appendChild(el); }
+  el.innerHTML = `<img src="${d.url}" style="width:72mm;display:block">`;
+  document.body.classList.add('imprimindo');
+  setTimeout(()=>{ try{ window.print(); }catch(x){} setTimeout(()=>document.body.classList.remove('imprimindo'),600); },120);
+}
+function ntBaixar(){ const d = UI.ntImg; if(!d) return; const a = document.createElement('a'); a.href = d.url; a.download = d.nome; document.body.appendChild(a); a.click(); a.remove(); }
 
 /* ===== cálculos ===== */
 const ings = () => Object.values(S.ing).sort((a,b)=>(Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat)) || String(a.nome).localeCompare(String(b.nome)));
@@ -1974,7 +2027,7 @@ const A = {
   'pt-ver':d=>verComposicao(d.s,d.q), 'pt-editar':()=>editarCustos(),
   'pt-salvar':()=>salvarPrecos(false), 'pt-padrao':(d,el)=>{ if(!arm('ptp')){ el.textContent = 'toque de novo para confirmar'; return; } salvarPrecos(true); },
   'fid-tg':async()=>{ if(fidTem()){ localStorage.removeItem('aure-faceid'); toast('Face ID desligado'); later(); return; } try{ await fidCriar(); toast('Face ID ativado ✨'); }catch(x){ toast('Não deu pra ativar o Face ID aqui'); } later(); },
-  nota:d=>notinha(d.id), sair:async()=>{ try{ await firebase.auth().signOut(); }catch(e){} location.reload(); },
+  nota:d=>notinha(d.id), 'nt-share':()=>ntShare(), 'nt-baixar':()=>ntBaixar(), sair:async()=>{ try{ await firebase.auth().signOut(); }catch(e){} location.reload(); },
   'est-sinal':async (d,el)=>{ el.disabled = true; const e = clone(S.enc[d.id]); e.visto = true; e.sinal = Math.round((e.total||0)/2*100)/100; await put('encomendas',e.id,e); toast('Sinal registrado · vai para produção'); },
   'est-pronta':async (d,el)=>{ el.disabled = true; const e = clone(S.enc[d.id]); e.status = 'pronta'; await put('encomendas',e.id,e); try{ await baixaPedido(e.id); }catch(x){} toast('Pronto · estoque atualizado'); },
   'est-entregue':async (d,el)=>{ el.disabled = true; try{ await entregarDireto(d.id); toast('Entregue e registrado como venda ✓'); }catch(e){ el.disabled = false; } },
