@@ -520,7 +520,8 @@ const CLOCK = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" strok
 /* ===== dados ===== */
 const COLS = {ingredientes:'ing',compras:'comp',produtos:'prod',fornadas:'forn',vendas:'vend',encomendas:'enc',clientes:'cli',movimentacoes:'mov'};
 const S = {ing:{},comp:{},prod:{},forn:{},vend:{},enc:{},pend:{},cli:{},mov:{},cfg:{markup:3}};
-const UI = {plan:{}, armed:null, tab:(location.hash==='#imprimir'?'imp':'inicio'), nota:'', antes:null};
+const KIOSK = location.hash==='#imprimir' || /\/imprimir\/?$/.test(location.pathname);
+const UI = {plan:{}, armed:null, tab:(KIOSK?'imp':'inicio'), nota:'', antes:null};
 let db = null, mode = 'connecting', readOnly = false;
 function loadLocal(){ try{ const d = JSON.parse(localStorage.getItem('aure')||localStorage.getItem('cacaulab')||'null'); if(d) Object.assign(S,d); }catch(e){} }
 function saveLocal(){ try{ const {ing,comp,prod,forn,vend,enc,cli,mov,cfg} = S; localStorage.setItem('aure',JSON.stringify({ing,comp,prod,forn,vend,enc,cli,mov,cfg})); }catch(e){} }
@@ -885,14 +886,14 @@ function render(){
   document.title = marca()+' '+sub();
   const sc = {online:'ok',local:'warn',slow:'warn',erro:'warn',connecting:''}[mode];
   const stT = {online:'Salvo na nuvem',local:'Salvo só neste aparelho',slow:'Conectando',erro:'Sem conexão',connecting:'Conectando'}[mode];
-  const view = UI.tab==='imp' ? vImp() : UI.tab==='estoque' ? vEstoque() : UI.tab==='preco' ? vPreco() : UI.tab==='enc' ? vEnc() : UI.tab==='prod' ? vProd() : UI.tab==='cfg' ? vCfg() : UI.tab==='cartao' ? vCartao() : UI.tab==='cli' ? `<button class="btn" data-act="tab" data-k="enc" style="margin-bottom:14px">‹ VOLTAR AOS PEDIDOS</button>`+vCli() : vInicio();
+  const view = (KIOSK||UI.tab==='imp') ? vImp() : UI.tab==='estoque' ? vEstoque() : UI.tab==='preco' ? vPreco() : UI.tab==='enc' ? vEnc() : UI.tab==='prod' ? vProd() : UI.tab==='cfg' ? vCfg() : UI.tab==='cartao' ? vCartao() : UI.tab==='cli' ? `<button class="btn" data-act="tab" data-k="enc" style="margin-bottom:14px">‹ VOLTAR AOS PEDIDOS</button>`+vCli() : vInicio();
   $('#app').innerHTML = `
   <header class="head">
     <span class="sync ${sc}" title="${stT}" aria-label="${stT}"></span>
     <button class="brand" data-act="marca" aria-label="Editar nome da marca">${POD}<span class="m">${esc(marca().toUpperCase())}</span>${sub()?`<span class="s">${esc(sub().toUpperCase())}</span>`:''}</button>
     <button class="hbtn" data-act="hist" aria-label="Histórico">${CLOCK}</button>
   </header>
-  <nav class="pt" aria-label="Seções">${ABAS.map(([k,ic,n])=>`<button class="${UI.tab===k||(k==='enc'&&UI.tab==='cli')?'on':''}" data-act="tab" data-k="${k}"><span>${ic}</span>${n}${k==='enc'&&novos().length?`<i class="pt-n">${novos().length}</i>`:''}${k==='imp'&&naoImpressos().length?`<i class="pt-n">${naoImpressos().length}</i>`:''}</button>`).join('')}</nav>
+  ${KIOSK?'':`<nav class="pt" aria-label="Seções">${ABAS.map(([k,ic,n])=>`<button class="${UI.tab===k||(k==='enc'&&UI.tab==='cli')?'on':''}" data-act="tab" data-k="${k}"><span>${ic}</span>${n}${k==='enc'&&novos().length?`<i class="pt-n">${novos().length}</i>`:''}${k==='imp'&&naoImpressos().length?`<i class="pt-n">${naoImpressos().length}</i>`:''}</button>`).join('')}</nav>`}
   ${view}
   <div class="foot">${POD}<span>feito à mão</span></div>
 `;
@@ -2070,7 +2071,7 @@ const A = {
   'pt-ver':d=>verComposicao(d.s,d.q), 'pt-editar':()=>editarCustos(),
   'pt-salvar':()=>salvarPrecos(false), 'pt-padrao':(d,el)=>{ if(!arm('ptp')){ el.textContent = 'toque de novo para confirmar'; return; } salvarPrecos(true); },
   'fid-tg':async()=>{ if(fidTem()){ localStorage.removeItem('aure-faceid'); toast('Face ID desligado'); later(); return; } try{ await fidCriar(); toast('Face ID ativado ✨'); }catch(x){ toast('Não deu pra ativar o Face ID aqui'); } later(); },
-  nota:d=>notinha(d.id), 'nt-share':()=>ntShare(false), 'nt-print':()=>{ marcarImpresso(UI.ntImg&&UI.ntImg.id); ntShare(true); }, 'nt-baixar':()=>ntBaixar(), sair:async()=>{ try{ await firebase.auth().signOut(); }catch(e){} location.reload(); },
+  nota:d=>notinha(d.id), 'nt-share':()=>ntShare(false), 'nt-print':()=>{ marcarImpresso(UI.ntImg&&UI.ntImg.id); if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) ntShare(true); else ntImprimir(true); }, 'nt-baixar':()=>ntBaixar(), sair:async()=>{ try{ await firebase.auth().signOut(); }catch(e){} location.reload(); },
   'est-sinal':async (d,el)=>{ el.disabled = true; const e = clone(S.enc[d.id]); e.visto = true; e.sinal = Math.round((e.total||0)/2*100)/100; await put('encomendas',e.id,e); toast('Sinal registrado · vai para produção'); },
   'est-pronta':async (d,el)=>{ el.disabled = true; const e = clone(S.enc[d.id]); e.status = 'pronta'; await put('encomendas',e.id,e); try{ await baixaPedido(e.id); }catch(x){} toast('Pronto · estoque atualizado'); },
   'est-entregue':async (d,el)=>{ el.disabled = true; try{ await entregarDireto(d.id); toast('Entregue e registrado como venda ✓'); }catch(e){ el.disabled = false; } },
