@@ -743,7 +743,11 @@ function ntDesenha(g, e, W){
     if(pp.length>1){ font(17,0); linhas(pp.slice(1).join(' · '),wI+100).forEach(l=>{ g.fillStyle='#333'; g.fillText(l,cI,y); g.fillStyle='#000'; y += 22; }); }
     if(y===y0) y += 25; });
   fio(8,12);
-  par('Itens do pedido',brl(e.total),20); par('Total',brl(e.total),22,1);
+  const its = e.itens||[], nIt = its.reduce((t,i)=>t+(Number(i.qtd)||1),0);
+  const nCh = its.reduce((t,i)=>{ const m = String(i.nome||'').match(/(\d+)\s*(quadradinhos?|barrinhas?|barras?|bombons?|tabletes?)/i); return t + (Number(i.qtd)||1)*(m?Number(m[1]):0); },0);
+  par('Itens do pedido', nIt+(nIt===1?' item':' itens'),20);
+  if(nCh) par('Chocolates', nCh+(nCh===1?' unidade':' unidades'),20);
+  par('Total',brl(e.total),22,1);
   fio(6,12);
   if(e.pagoOnline){ txt('Pago pelo site',20,0,'left',25); par('Valor pago',brl(e.pagoOnline.valor||0),20); }
   par('Sinal pago',brl(e.sinal||0),20);
