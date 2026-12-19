@@ -722,7 +722,7 @@ function ntDesenha(g, e, W){
   g.fillStyle = '#000'; g.textBaseline = 'top';
   // logo Aure em bordô
   const BD = '#7A1424', CZ = '"NtCinzel", "Cinzel", Georgia, serif';
-  if(NT.logo){ const lw = 340, lh = lw*NT.logo.height/NT.logo.width; g.drawImage(NT.logo,W/2-lw*0.656,y,lw,lh); y += lh+6; }
+  if(NT.logo){ const lw = 340, lh = lw*NT.logo.height/NT.logo.width; g.drawImage(NT.logo,(W-lw)/2,y,lw,lh); y += lh+6; }
   else { g.fillStyle = BD; g.textAlign='center'; g.font = '600 46px '+CZ; if('letterSpacing' in g) g.letterSpacing='10px'; g.fillText(String(marca()).toUpperCase(),W/2+5,y); y += 52;
     if(sub()){ g.font = '400 15px '+CZ; if('letterSpacing' in g) g.letterSpacing='6px'; g.fillText(String(sub()).toUpperCase(),W/2+3,y); y += 24; }
     if('letterSpacing' in g) g.letterSpacing='0px'; g.textAlign='left'; }
