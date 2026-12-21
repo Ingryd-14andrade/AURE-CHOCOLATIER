@@ -441,6 +441,10 @@
     monte.parentNode.insertBefore(l, monte.nextSibling);
     var guia = $('#monte .guia'); if (guia) guia.style.display = 'none';
   }
+  /* a seção "Sabores" repetia o que o pedido fácil já mostra: sai da página e do menu */
+  var secSab = $('#sabores'); if (secSab) secSab.style.display = 'none';
+  document.querySelectorAll('a[href="#sabores"]').forEach(function(x){ x.remove(); });
+  document.querySelectorAll('.menu a[href="#monte"]').forEach(function(x){ x.textContent = 'Fazer meu pedido'; });
   /* o botão fixo do site passa a abrir o pedido fácil (sem criar outro botão por cima) */
   var zb = $('.zap .btn'); if (zb) zb.innerHTML = 'Fazer meu pedido <span class="seta">→</span>';
 })();
