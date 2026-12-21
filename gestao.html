@@ -1778,6 +1778,8 @@ function vCfg(){
   <div class="bx"><h3>Aviso de pedido novo</h3><p>Quando chega pedido do cardápio, o app toca um sininho, vibra e mostra o aviso. Deixe o app aberto (pode ser em outra aba) para ouvir.</p>
     <div class="two"><button class="btn ${S.cfg.somOff?'':'p'}" data-act="som-on">${S.cfg.somOff?'🔕 SOM DESLIGADO':'🔔 SOM LIGADO'}</button><button class="btn" data-act="som-teste">▶ TESTAR SOM</button></div></div>
   <div class="bx"><h3>Como a cliente vê</h3><p>Prévia da mensagem de confirmação com os dados atuais.</p><div class="prev">${esc(ex)}</div></div>
+  <div class="bx"><h3>Meus dados</h3><p>Baixa um arquivo com compras, pedidos, vendas, estoque e preços, do jeito que estão salvos. Só lê, não muda nada. Telefones de clientes ficam de fora.</p>
+    <button class="btn p" data-act="baixar-dados">⬇ BAIXAR MEUS DADOS</button></div>
   <div class="bx"><h3>Mais ajustes</h3><p>Textos das mensagens, custos fixos, taxas e clientes.</p>
     <div class="two"><button class="btn" data-act="msgs">MENSAGENS</button><button class="btn" data-act="custos">CUSTOS FIXOS E TAXAS</button></div>
     <div class="two" style="margin-top:10px"><button class="btn" data-act="ver-clis">CLIENTES</button><button class="btn" data-act="hist">HISTÓRICO</button></div></div>
@@ -2107,6 +2109,15 @@ const A = {
   sem:d=>{ UI.sem = (UI.sem||0)+(+d.d); later(); },
   'cp-link':async()=>{ if(!S.cfg.link){ UI.tab='cfg'; later(); toast('Cadastre o link do cardápio'); return; } try{ await navigator.clipboard.writeText(S.cfg.link); toast('Link copiado'); }catch(e){ toast('Segure o link para copiar'); } },
   'c-pag':d=>{ const p = pagsCfg().slice(); const i = p.indexOf(d.k); if(i>=0) p.splice(i,1); else p.push(d.k); S.cfg = {...S.cfg,pags:p}; later(); setTimeout(publicarCardapio,1500); },
+  'baixar-dados':async()=>{
+    const semTel = o => JSON.parse(JSON.stringify(o, (k,v)=> /^(tel|telefone|whats|fone)$/i.test(k) ? undefined : v));
+    const dados = {exportado:new Date().toISOString(), marca:marca(), config:semTel(S.cfg), calculadora:S.calc||null,
+      ingredientes:S.ing, compras:S.comp, produtos:S.prod, fornadas:S.forn, vendas:semTel(S.vend), encomendas:semTel(S.enc), movimentacoes:S.mov};
+    const nome = 'aure-dados-'+hoje()+'.json';
+    const blob = new Blob([JSON.stringify(dados,null,1)],{type:'application/json'});
+    try{ const f = new File([blob],nome,{type:'application/json'}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:nome}); return; } }catch(x){ if(x && x.name==='AbortError') return; }
+    const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast('Arquivo baixado');
+  },
   'cfg-salvar':async()=>{ const v = id => $('#'+id).value.trim(); S.cfg = {...S.cfg, marca:v('c-marca')||'Aure', whats:v('c-whats'), pix:v('c-pix'), link:v('c-link'), retirada:v('c-ret'), taxaDeb:pct(v('c-tdeb')), taxaCred:pct(v('c-tcred'))}; await putCfg(S.cfg); later(); publicarCardapio(); toast('Configurações salvas'); },
   'pt-c':d=>{ UI.pc.c = d.k; later(); }, 'pt-f':d=>{ UI.pc.f = d.k; later(); },
   'pt-ver':d=>verComposicao(d.s,d.q), 'pt-editar':()=>editarCustos(),
