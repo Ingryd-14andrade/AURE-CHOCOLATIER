@@ -1390,7 +1390,7 @@ const PRECO_PAD = {
     ['Dourada','Damasco e castanha de caju',['Damasco','Castanha de caju']],
     ['Mediterrânea','Uva passa, pistache e nozes',['Uva passa','Pistache','Nozes']]],
   fmt:{q:{gc:15.6,gg:3.5,extra:0},b:{gc:16.5,gg:4,extra:0.08},t:{gc:48,gg:7,extra:0}},
-  emb:{q:{4:1.91,6:4.88,10:3.09},b:{4:5.58,6:3.09,10:4.09},t:{1:0.17,2:5.58}},
+  emb:{q:{4:1.91,6:4.88,10:3.09},b:{4:5.58,6:3.09,10:4.09},t:{1:5.58,2:5.58}},
   embEst:['q10','b6','b10'],
   mo:{hora:20,pecasHora:21,porGramaBarra:0.05}
 };
@@ -1405,7 +1405,8 @@ function precosDaCalc(C){ try{
   const choc = {}; for(const c in CHOC_CALC){ const v = ing(CHOC_CALC[c]); choc[c] = v!=null ? v : d.choc[c]; }
   const graos = {}; for(const g in d.graos){ const v = ing(GRAO_CALC(g)); graos[g] = v!=null && v>0 ? v : d.graos[g]; }
   const mo = Object.assign({hora:20,min:60,pecas:21}, k.mo||{}), moPc = mo.pecas>0 ? mo.hora*mo.min/60/mo.pecas : 0;
-  const t1 = T('1 barra 55 g'), t2 = T('2 barras 55 g');
+  let t1 = T('1 barra 55 g'); const t2 = T('2 barras 55 g');
+  if(t1 && !t1.cx2) t1 = Object.assign({}, t1, {emb:['Caixa Cromus tablete','Adesivo','Papel de seda'], peca:[]}); /* barra 55 g sempre na caixa individual */
   const e = {q:{},b:{},t:{}}; for(const q of [4,6,10]){ e.q[q] = boxEmb(T(q+' quadradinhos'),q) ?? d.emb.q[q]; e.b[q] = boxEmb(T(q+' barrinhas'),q) ?? d.emb.b[q]; }
   e.t[1] = boxEmb(t1,1) ?? d.emb.t[1]; e.t[2] = boxEmb(t2,2) ?? d.emb.t[2];
   return {mk:Number(k.mk)||d.mk, choc, graos, sabores:d.sabores,
