@@ -644,7 +644,7 @@ async function boot(){
   try{ const g = await db.doc('config/geral').get(); if(!g.exists) await importarSeed(); }catch(e){}
   setTimeout(async()=>{ try{ const c = await db.doc('config/cardapio').get(); if(!c.exists) publicarCardapio(); }catch(e){} }, 4000);
   const pending = new Set([...Object.keys(COLS),'config']);
-  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; corrigir2112().then(lancar0112); } };
+  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; corrigir2112().then(lancar0112).then(lancarNotas2112); } };
   const fail = () => { clearTimeout(timer); mode='erro'; later(); };
   for (const [col,key] of Object.entries(COLS)){
     db.collection(col).onSnapshot(snap=>{ const o = {}; snap.docs.forEach(x=>{ o[x.id] = {id:x.id,...x.data()}; }); if(col==='encomendas'){ const a = {}, pz = {}; for(const k in o) (o[k].aguardandoZap ? pz : a)[k] = o[k]; S.enc = a; S.pend = pz; chegou(snap); } else S[key] = o; if(!snap.metadata.fromCache) done(col); later(); }, fail);
@@ -683,7 +683,8 @@ async function lancar0112(){
   }
   if(!db || readOnly || (S.cfg&&S.cfg.fix0112) || S.comp['sicao-0112']) return;
   try{
-    const bt = db.batch(), m = S.ing['choc-nobre-40'], b = S.ing['choc-nobre-branco'];
+    const rd = async id=>{ try{ const g = await db.collection('ingredientes').doc(id).get({source:'server'}); return g.exists ? g.data() : S.ing[id]; }catch(e){ return S.ing[id]; } };
+    const bt = db.batch(), m = await rd('choc-nobre-40'), b = await rd('choc-nobre-branco');
     if(!m || !b) return;
     const em = Math.max(0, m.estoque||0), cm = 294.96/4100;
     const nm = {custo:+((em*cm + 84.21)/(em+1010)).toFixed(6), estoque:(m.estoque||0)+1010}; nm.comprado = Math.max(0, nm.estoque);
@@ -698,6 +699,53 @@ async function lancar0112(){
       {nome:'Touca descartável (10 un)', cat:'gasto', qtd:10, valor:8}]});
     bt.set(db.doc('config/geral'), {fix0112:true}, {merge:true});
     await bt.commit(); toast('Compra de 01/12 lançada');
+  }catch(e){}
+}
+async function lancarNotas2112(){
+  /* lançamento único pedido pela Ingryd em 21/12: 5 notas que faltavam. Pula a nota se já houver compra da mesma loja, dia e valor. */
+  if(!db || readOnly || (S.cfg&&S.cfg.fixNotas2112)) return;
+  const NOVOS = {
+    'papel-seda':{cat:'embalagem', nome:'Papel de seda (folha)', unid:'un'},
+    'caixa-cromus':{cat:'embalagem', nome:'Caixa Cromus tablete', unid:'un'},
+    'sacola-eco':{cat:'embalagem', nome:'Sacola eco delivery', unid:'un'},
+    'mycryo':{cat:'chocolate', nome:'Mycryo (manteiga de cacau)', unid:'g'}
+  };
+  const NOTAS = [
+    {id:'mixtudo-2111', data:'2026-11-21', loja:'Mix Tudo', itens:[
+      {ing:'choc-nobre-40', qtd:1000, valor:99.99, semEstoque:true},
+      {ing:'choc-nobre-75', qtd:1000, valor:187.79, semEstoque:true},
+      {ing:'papel-seda', qtd:9, valor:17.97},
+      {ing:'sacola-eco', qtd:2, valor:43.58}]},
+    {id:'mixtudo-1412', data:'2026-12-14', loja:'Mix Tudo', itens:[
+      {ing:'choc-nobre-40', qtd:2050, valor:205.99},
+      {ing:'choc-nobre-75', qtd:1000, valor:187.79}]},
+    {id:'mixtudo-1912', data:'2026-12-19', loja:'Mix Tudo', itens:[
+      {ing:'choc-nobre-40', qtd:2050, valor:205.99},
+      {ing:'caixa-cromus', qtd:2, valor:13.58}]},
+    {id:'drift-1912', data:'2026-12-19', loja:'Drift', itens:[
+      {ing:'uva-passa', qtd:270, valor:15.66},
+      {ing:'damasco', qtd:236, valor:34.69}]},
+    {id:'confeipan-mycryo-2112', data:'2026-12-21', loja:'Confeipan', itens:[
+      {ing:'mycryo', qtd:550, valor:281.59}]}
+  ];
+  try{
+    const bt = db.batch(), work = {}; let n = 0;
+    const comps = Object.values(S.comp);
+    for(const nt of NOTAS){
+      const total = +sum(nt.itens,i=>i.valor).toFixed(2);
+      if(S.comp[nt.id] || comps.some(c=>c.data===nt.data && norm(c.loja||'').includes(norm(nt.loja)) && Math.abs((c.total||0)-total)<0.01)) continue;
+      const reg = [];
+      for(const it of nt.itens){
+        if(!work[it.ing]){ let atual = null; try{ const g = await db.collection('ingredientes').doc(it.ing).get({source:'server'}); if(g.exists) atual = {id:it.ing, ...g.data()}; }catch(e){ atual = S.ing[it.ing] ? clone(S.ing[it.ing]) : null; } work[it.ing] = atual || Object.assign({id:it.ing, minimo:0, estoque:0, comprado:0, custo:0}, NOVOS[it.ing]); }
+        const w = work[it.ing];
+        if(!it.semEstoque){ const est = Math.max(0, w.estoque||0); w.custo = +((est*(w.custo||0) + it.valor)/(est + it.qtd)).toFixed(6); w.estoque = (w.estoque||0) + it.qtd; w.comprado = Math.max(0, w.estoque); }
+        reg.push({nome:w.nome, cat:w.cat, qtd:it.qtd, valor:it.valor, ingId:it.ing});
+      }
+      bt.set(db.collection('compras').doc(nt.id), {data:nt.data, loja:nt.loja, total, itens:reg}); n++;
+    }
+    for(const w of Object.values(work)){ const b = clone(w); delete b.id; bt.set(db.collection('ingredientes').doc(w.id), b, {merge:true}); }
+    bt.set(db.doc('config/geral'), {fixNotas2112:true}, {merge:true});
+    await bt.commit(); if(n) toast(n+(n>1?' notas lançadas':' nota lançada'));
   }catch(e){}
 }
 async function importarSeed(){
