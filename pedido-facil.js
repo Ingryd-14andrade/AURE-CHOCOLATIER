@@ -441,9 +441,6 @@
     monte.parentNode.insertBefore(l, monte.nextSibling);
     var guia = $('#monte .guia'); if (guia) guia.style.display = 'none';
   }
-  /* botão fixo "Fazer meu pedido" */
-  var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'wz-ab esc'; ab.setAttribute('data-pedido-facil',''); ab.innerHTML = 'Fazer meu pedido <span aria-hidden="true">→</span>';
-  document.body.appendChild(ab);
-  function mostraAb(){ ab.classList.toggle('esc', window.scrollY < innerHeight*0.6 || document.body.classList.contains('menu-aberto')); }
-  window.addEventListener('scroll', mostraAb, {passive:true}); mostraAb();
+  /* o botão fixo do site passa a abrir o pedido fácil (sem criar outro botão por cima) */
+  var zb = $('.zap .btn'); if (zb) zb.innerHTML = 'Fazer meu pedido <span class="seta">→</span>';
 })();
