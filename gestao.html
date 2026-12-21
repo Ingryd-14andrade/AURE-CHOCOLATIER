@@ -644,7 +644,7 @@ async function boot(){
   try{ const g = await db.doc('config/geral').get(); if(!g.exists) await importarSeed(); }catch(e){}
   setTimeout(async()=>{ try{ const c = await db.doc('config/cardapio').get(); if(!c.exists) publicarCardapio(); }catch(e){} }, 4000);
   const pending = new Set([...Object.keys(COLS),'config']);
-  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; } };
+  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; corrigir2112(); } };
   const fail = () => { clearTimeout(timer); mode='erro'; later(); };
   for (const [col,key] of Object.entries(COLS)){
     db.collection(col).onSnapshot(snap=>{ const o = {}; snap.docs.forEach(x=>{ o[x.id] = {id:x.id,...x.data()}; }); if(col==='encomendas'){ const a = {}, pz = {}; for(const k in o) (o[k].aguardandoZap ? pz : a)[k] = o[k]; S.enc = a; S.pend = pz; chegou(snap); } else S[key] = o; if(!snap.metadata.fromCache) done(col); later(); }, fail);
@@ -652,6 +652,25 @@ async function boot(){
   db.collection('pagamentos').onSnapshot(snap=>{ snap.docs.forEach(x=>{ const d = x.data(); if(!d.verificado) filaPed = filaPed.then(()=>conferirPagto(x.id, d)); }); }, ()=>{});
   db.doc('config/precos').onSnapshot(s=>{ if(s.exists){ S.calc = s.data(); later(); } }, ()=>{});
   db.doc('config/geral').onSnapshot(s=>{ S.cfg = Object.assign({markup:3}, s.exists?s.data():{}); if(!s.metadata.fromCache) done('config'); later(); }, fail);
+}
+async function corrigir2112(){
+  /* correção única pedida pela Ingryd em 21/12: Vila Rubim duplicada e Confeipan 2.050 g por R$ 147,48 */
+  if(!db || readOnly || (S.cfg&&S.cfg.fix2112)) return;
+  try{
+    const bt = db.batch(); let mexeu = false;
+    const vr = S.comp['mwh12j54ixzpm'];
+    if(vr && Math.abs((vr.total||0)-42.7)<0.01 && S.comp['vila-rubim-doces'] && S.comp['vila-rubim-embalagens']){ bt.delete(db.collection('compras').doc('mwh12j54ixzpm')); mexeu = true; }
+    for(const id of ['mxxpxit07rklr','mxxpyegtbjmu0']){
+      const c = S.comp[id]; if(!c || c.loja!=='Confeipan' || !(c.itens||[]).length) continue;
+      const it = c.itens[0]; if(it.ingId!=='choc-nobre-40' || it.qtd!==2000 || Math.abs(it.valor-148)>0.01) continue;
+      const itens = clone(c.itens); itens[0].qtd = 2050; itens[0].valor = 147.48;
+      bt.set(db.collection('compras').doc(id), {itens, total:147.48}, {merge:true}); mexeu = true;
+    }
+    if(mexeu && S.ing['choc-nobre-40']) bt.set(db.collection('ingredientes').doc('choc-nobre-40'), {custo:+(294.96/4100).toFixed(6)}, {merge:true});
+    bt.set(db.doc('config/geral'), {fix2112:true}, {merge:true});
+    await bt.commit();
+    if(mexeu) toast('Compras da Vila Rubim e da Confeipan corrigidas');
+  }catch(e){}
 }
 async function importarSeed(){
   const bt = db.batch();
