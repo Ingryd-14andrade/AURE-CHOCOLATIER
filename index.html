@@ -742,6 +742,8 @@ void main(){
     var p = PRONTAS[+t.dataset.pronta]; aplica(p.st); ADD = false; modo('monte'); render(true);
     irPara(document.querySelector('#monte .recibo'));
   });
+  window.AURE_ENG = {st:st, D:D, render:render, preco:preco, itemAtual:itemAtual, incompleto:incompleto, totQ:totQ, somaSq:somaSq, SAC:SAC, PRONTAS:PRONTAS, aplica:aplica, precoDe:precoDe, chTxt:chTxt, sabTxt:sabTxt, MIX:MIX,
+    getADD:function(){ return ADD; }, setADD:function(v){ ADD = v; }, itensPedido:itensPedido};
   /* ===== sabores por formato ===== */
   var SF = {q:['q-glow.jpg','Quadradinhos · ≈ 19 g cada','q4'], b:['b-fila.jpg','Barrinhas · ≈ 20 g cada','b4'], t:['tab-marm.jpg','Barra de 55 g · em caixa presente','t1']};
   var slug = function(x){ return x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'); };
@@ -1182,4 +1184,5 @@ document.getElementById('rolar').addEventListener('click', function(e){ e.preven
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
 })();
 </script>
+<script src="pedido-facil.js?v=1"></script>
 </body></html>
