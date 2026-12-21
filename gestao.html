@@ -644,7 +644,7 @@ async function boot(){
   try{ const g = await db.doc('config/geral').get(); if(!g.exists) await importarSeed(); }catch(e){}
   setTimeout(async()=>{ try{ const c = await db.doc('config/cardapio').get(); if(!c.exists) publicarCardapio(); }catch(e){} }, 4000);
   const pending = new Set([...Object.keys(COLS),'config']);
-  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; corrigir2112(); } };
+  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; corrigir2112().then(lancar0112); } };
   const fail = () => { clearTimeout(timer); mode='erro'; later(); };
   for (const [col,key] of Object.entries(COLS)){
     db.collection(col).onSnapshot(snap=>{ const o = {}; snap.docs.forEach(x=>{ o[x.id] = {id:x.id,...x.data()}; }); if(col==='encomendas'){ const a = {}, pz = {}; for(const k in o) (o[k].aguardandoZap ? pz : a)[k] = o[k]; S.enc = a; S.pend = pz; chegou(snap); } else S[key] = o; if(!snap.metadata.fromCache) done(col); later(); }, fail);
@@ -670,6 +670,25 @@ async function corrigir2112(){
     bt.set(db.doc('config/geral'), {fix2112:true}, {merge:true});
     await bt.commit();
     if(mexeu) toast('Compras da Vila Rubim e da Confeipan corrigidas');
+  }catch(e){}
+}
+async function lancar0112(){
+  /* lançamento único pedido pela Ingryd em 21/12: compra de 01/12, 1 meio amargo 40% (R$ 84,21) e 1 branco (R$ 97,17), Sicao 1,01 kg */
+  if(!db || readOnly || (S.cfg&&S.cfg.fix0112) || S.comp['sicao-0112']) return;
+  try{
+    const bt = db.batch(), m = S.ing['choc-nobre-40'], b = S.ing['choc-nobre-branco'];
+    if(!m || !b) return;
+    const em = Math.max(0, m.estoque||0), cm = 294.96/4100;
+    const nm = {custo:+((em*cm + 84.21)/(em+1010)).toFixed(6), estoque:(m.estoque||0)+1010}; nm.comprado = Math.max(0, nm.estoque);
+    const eb = Math.max(0, b.estoque||0);
+    const nb = {custo:+((eb*(b.custo||0) + 97.17)/(eb+1010)).toFixed(6), estoque:(b.estoque||0)+1010}; nb.comprado = Math.max(0, nb.estoque);
+    bt.set(db.collection('ingredientes').doc('choc-nobre-40'), nm, {merge:true});
+    bt.set(db.collection('ingredientes').doc('choc-nobre-branco'), nb, {merge:true});
+    bt.set(db.collection('compras').doc('sicao-0112'), {data:'2026-12-01', loja:'Supermercado', total:181.38, itens:[
+      {nome:m.nome, cat:'chocolate', qtd:1010, valor:84.21, ingId:'choc-nobre-40'},
+      {nome:b.nome, cat:'chocolate', qtd:1010, valor:97.17, ingId:'choc-nobre-branco'}]});
+    bt.set(db.doc('config/geral'), {fix0112:true}, {merge:true});
+    await bt.commit(); toast('Compra de 01/12 lançada');
   }catch(e){}
 }
 async function importarSeed(){
