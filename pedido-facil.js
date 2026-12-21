@@ -10,6 +10,20 @@
   /* ---------- estilo ---------- */
   var css = `
   .wz-on{overflow:hidden!important}
+  .wz-bag{position:relative}
+  .wz-bag svg{width:22px;height:22px}
+  .wz-bag i{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:linear-gradient(150deg,#F6DCB4,#C9935A);color:#3a0812;font:700 12.5px/22px Jost;font-style:normal;text-align:center;padding:0 6px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  .wz-bag.pulo{animation:wzPulo .5s ease}
+  @keyframes wzPulo{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+  #wz-sheet{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;justify-content:flex-end;background:rgba(10,1,4,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  #wz-sheet.on{display:flex}
+  #wz-sheet .sh{max-height:82%;overflow:auto;background:linear-gradient(180deg,#4a0c18,#2a060c);border-top:1px solid rgba(201,147,90,.4);border-radius:30px 30px 0 0;padding:12px 18px calc(18px + env(safe-area-inset-bottom));animation:wzSobe .35s cubic-bezier(.2,.8,.2,1)}
+  @keyframes wzSobe{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  #wz-sheet .puxa{width:44px;height:5px;border-radius:5px;background:rgba(233,197,154,.35);margin:0 auto 14px}
+  #wz-sheet .in2{max-width:620px;margin:0 auto}
+  #wz-sheet .bts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .wz-tem{display:inline-block;margin-top:8px;font:500 13px Jost;color:#3a0812;background:linear-gradient(150deg,#F6DCB4,#C9935A);border-radius:999px;padding:3px 11px}
+  .wz-tem.lt{background:none;border:1px solid rgba(201,147,90,.5);color:#E9C59A}
   #wz{--ouro:#E9C59A;--ouro2:#C9935A;--cr:#F6EADD;--sv:#D9C2B4;--ln:rgba(201,147,90,.32);position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;background:radial-gradient(130% 60% at 50% 0%,#5e1220 0%,#3a0812 48%,#1f0408 100%);color:var(--cr);font-family:Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
   #wz.on{display:flex;animation:wzIn .45s cubic-bezier(.2,.8,.2,1)}
   @keyframes wzIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
@@ -144,8 +158,8 @@
 
   /* ---------- estrutura ---------- */
   var wz = document.createElement('div'); wz.id = 'wz'; wz.setAttribute('role','dialog'); wz.setAttribute('aria-modal','true'); wz.setAttribute('data-lenis-prevent','');
-  wz.innerHTML = '<div class="wz-top"><button type="button" data-wa="voltar" aria-label="Voltar">‹ Voltar</button><div class="wz-tt"><b>AURE</b><small id="wz-etapa"></small></div><button type="button" data-wa="fechar" aria-label="Fechar">✕</button></div>'
-    + '<div class="wz-bar"><i id="wz-prog"></i></div><div class="wz-body" id="wz-body"><div class="wz-in" id="wz-in"></div></div><div class="wz-foot" id="wz-foot"><div class="in" id="wz-fin"></div></div><div id="wz-hold" hidden></div>';
+  wz.innerHTML = '<div class="wz-top"><button type="button" data-wa="voltar" aria-label="Voltar">‹ Voltar</button><div class="wz-tt"><b>AURE</b><small id="wz-etapa"></small></div><button type="button" class="wz-bag" data-wa="verSac" id="wz-bagbt" aria-label="Ver minha sacola" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><i id="wz-qtd">0</i></button><button type="button" data-wa="fechar" aria-label="Fechar">✕</button></div>'
+    + '<div class="wz-bar"><i id="wz-prog"></i></div><div class="wz-body" id="wz-body"><div class="wz-in" id="wz-in"></div></div><div class="wz-foot" id="wz-foot"><div class="in" id="wz-fin"></div></div><div id="wz-hold" hidden></div><div id="wz-sheet" role="dialog" aria-label="Sua sacola"><div class="sh"><div class="puxa"></div><div class="in2" id="wz-shin"></div></div></div>';
   document.body.appendChild(wz);
   var body = $('#wz-body'), inn = $('#wz-in'), fin = $('#wz-fin'), hold = $('#wz-hold');
 
@@ -271,13 +285,13 @@
     var h = '<p class="wz-k">Os sabores</p><h1 class="wz-h">'+(tq===1?'Qual <em>sabor?</em>':'Escolha os <em>sabores</em>')+'</h1>';
     if (tq===1){
       h += '<p class="wz-p">Toque no sabor da sua barra. As fotos mostram a barrinha de cada sabor.</p><div class="wz-g">';
-      SAB.forEach(function(s){ h += '<button type="button" class="wz-sab'+((st.sq[s[0]]||0)>0?' on':'')+'" data-wa="sq1" data-wv="'+esc(s[0])+'">'+foto(s[0], s[1])+'<span class="lin"><span class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+'</span></span></button>'; });
+      SAB.forEach(function(s){ h += '<button type="button" class="wz-sab'+((st.sq[s[0]]||0)>0?' on':'')+'" data-wa="sq1" data-wv="'+esc(s[0])+'">'+foto(s[0], s[1])+'<span class="lin"><span class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+(naSacola(s[0])?'<span class="wz-tem lt">Na sacola: '+naSacola(s[0])+'</span>':'')+'</span></span></button>'; });
       return h + '</div>';
     }
     h += '<p class="wz-p">Use o <b>+</b> para colocar sabores na sua caixa de '+tq+'. As fotos mostram a barrinha de cada sabor.</p>';
     h += '<div class="wz-cnt">'+sm+' de '+tq+' escolhidos<span class="'+(falta?'':'ok')+'">'+(falta ? 'Faltam '+falta : 'Pronto ✓')+'</span></div><div class="wz-g">';
     SAB.forEach(function(s){ var n = st.sq[s[0]]||0;
-      h += '<div class="wz-sab'+(n?' on':'')+'">'+foto(s[0], s[1])+'<div class="lin"><div class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+'</div><div class="ctl"><button type="button" data-wa="sqd" data-wv="-1" data-wk="'+esc(s[0])+'" '+(n?'':'disabled')+' aria-label="Menos '+esc(s[0])+'">−</button><b>'+n+'</b><button type="button" class="mais" data-wa="sqd" data-wv="1" data-wk="'+esc(s[0])+'" '+(falta?'':'disabled')+' aria-label="Mais '+esc(s[0])+'">+</button></div></div></div>'; });
+      h += '<div class="wz-sab'+(n?' on':'')+'">'+foto(s[0], s[1])+'<div class="lin"><div class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+(naSacola(s[0])?'<span class="wz-tem lt">Na sacola: '+naSacola(s[0])+'</span>':'')+'</div><div class="ctl"><button type="button" data-wa="sqd" data-wv="-1" data-wk="'+esc(s[0])+'" '+(n?'':'disabled')+' aria-label="Menos '+esc(s[0])+'">−</button><b>'+n+'</b><button type="button" class="mais" data-wa="sqd" data-wv="1" data-wk="'+esc(s[0])+'" '+(falta?'':'disabled')+' aria-label="Mais '+esc(s[0])+'">+</button></div></div></div>'; });
     return h + '</div>';
   };
   T.gr = function(){
@@ -305,14 +319,43 @@
       + (p?'':'<p class="wz-p" style="margin:12px 0 0;font-size:16px">O valor desta caixa será confirmado pelo WhatsApp.</p>')
       + '</div></div>';
   };
-  T.sac = function(){
+  function listaSac(){
     var its = E.SAC, tot = its.reduce(function(a,i){ return a+(i.p||0); },0), falta = its.some(function(i){ return !i.temP; });
-    if (!its.length) return '<h1 class="wz-h">Sua sacola está <em>vazia</em></h1><p class="wz-p">Vamos escolher sua primeira caixa?</p><button type="button" class="wz-bt pri" data-wa="nova">Escolher uma caixa</button>';
-    var h = '<p class="wz-k">Seu pedido</p><h1 class="wz-h">Sua <em>sacola</em></h1><p class="wz-p">'+its.length+(its.length>1?' caixas':' caixa')+'. Quer mais alguma?</p><div class="wz-g">';
+    var h = '<div class="wz-g">';
     its.forEach(function(i, k){ h += '<div class="wz-it"><div class="n"><b>'+esc(i.tam)+'</b><small>'+esc([i.sab, i.ch].filter(Boolean).join(' · '))+'</small></div><div class="v">'+(i.temP?brl(i.p):'a confirmar')+'</div><button type="button" class="x" data-wa="rm" data-wv="'+k+'" aria-label="Tirar da sacola">✕</button></div>'; });
     h += '</div><div class="wz-tot"><span>Total</span><b>'+brl(tot)+(falta?' +':'')+'</b></div>';
     if (falta) h += '<p class="wz-p" style="font-size:15.5px;margin:4px 6px 0">Itens "a confirmar" têm o valor combinado pelo WhatsApp.</p>';
-    h += '<div style="margin-top:22px"><button type="button" class="wz-bt sec" data-wa="nova">+ Quero mais uma caixa</button></div>';
+    return h;
+  }
+  function bolsa(pulo){
+    var n = E.SAC.length, bt = $('#wz-bagbt'); if (!bt) return;
+    bt.hidden = !n; $('#wz-qtd').textContent = n;
+    if (pulo){ bt.classList.remove('pulo'); void bt.offsetWidth; bt.classList.add('pulo'); }
+  }
+  function abreSac(){
+    var sh = $('#wz-sheet');
+    if (!E.SAC.length){ sh.classList.remove('on'); return; }
+    $('#wz-shin').innerHTML = '<p class="wz-k">Já escolhido</p><h2 class="wz-h" style="font-size:32px">Sua <em>sacola</em></h2>' + listaSac()
+      + '<div class="bts"><button type="button" class="wz-bt pri" data-wa="pagar">Ir para o pagamento →</button><button type="button" class="wz-bt sec" data-wa="fechaSac">Continuar escolhendo</button></div>';
+    sh.classList.add('on');
+  }
+  /* quantos de cada sabor já estão na sacola, por formato */
+  function naSacola(nome){
+    var r = {};
+    E.SAC.forEach(function(i){
+      var n = 0;
+      if (i.sq && i.sq[nome]) n = i.sq[nome];
+      else if (i.s === nome) n = (i.q==='+' ? (i.n||0) : i.q) || 0;
+      if (n) r[i.f] = (r[i.f]||0) + n;
+    });
+    var NM = {q:['quadradinho','quadradinhos'], b:['barrinha','barrinhas'], t:['barra','barras']};
+    return Object.keys(r).map(function(f){ return r[f]+' '+NM[f][r[f]>1?1:0]; }).join(' e ');
+  }
+  T.sac = function(){
+    var its = E.SAC, tot = its.reduce(function(a,i){ return a+(i.p||0); },0), falta = its.some(function(i){ return !i.temP; });
+    if (!its.length) return '<h1 class="wz-h">Sua sacola está <em>vazia</em></h1><p class="wz-p">Vamos escolher sua primeira caixa?</p><button type="button" class="wz-bt pri" data-wa="nova">Escolher uma caixa</button>';
+    var h = '<p class="wz-k">Seu pedido</p><h1 class="wz-h">Sua <em>sacola</em></h1><p class="wz-p">'+its.length+(its.length>1?' caixas':' caixa')+'. Quer escolher mais alguma coisa?</p>' + listaSac();
+    h += '<div style="margin-top:22px"><button type="button" class="wz-bt sec" data-wa="nova">+ Continuar comprando</button></div>';
     return h;
   };
   T.dados = function(){ return '<p class="wz-k">Seus dados</p><h1 class="wz-h">Quem está <em>pedindo?</em></h1><p class="wz-p">Usamos seu WhatsApp só para falar sobre este pedido.</p><div id="wz-a1"></div><div id="wz-a2"></div>'; };
@@ -353,7 +396,7 @@
     if (p==='sq') pode = E.somaSq()===totQ();
     if (p==='gr') pode = st.mix.length>0;
     if (p==='rev'){ txt = '✓ Colocar na sacola'; ac = 'add'; }
-    if (p==='sac'){ if (!E.SAC.length) return fin.parentNode.style.display = 'none'; txt = 'Finalizar pedido →'; ac = 'fim'; }
+    if (p==='sac'){ if (!E.SAC.length) return fin.parentNode.style.display = 'none'; txt = 'Ir para o pagamento →'; ac = 'fim'; }
     if (p==='dados'){ var n = ($('#f-nome').value||'').trim(), t = ($('#f-tel').value||'').replace(/\D/g,''); pode = !!n && t.length>=10; if (!pode) h += '<div class="aviso">'+(!n?'Escreva seu nome':'Escreva seu WhatsApp com DDD')+'</div>'; }
     if (p==='data'){ pode = !!$('#f-data').value; if (!pode) h += '<div class="aviso">Toque em um dia</div>'; }
     if (p==='pres'){ var on = $('#f-pres').checked; if (!on) return fin.innerHTML = h, fin.parentNode.style.display = h ? '' : 'none'; }
@@ -370,6 +413,7 @@
     $('#wz-etapa').textContent = 'Passo '+(POS[p]+1)+' de 10 · '+NOMES[p];
     $('#wz-prog').style.width = ((POS[p]+1)/10*100)+'%';
     $('[data-wa="voltar"]', wz).disabled = !W.hist.length;
+    bolsa(false);
     rodape();
     if (topo) body.scrollTop = 0;
     if (p==='dados'){ var f = $('#f-nome'); if (f && !f.value) setTimeout(function(){ try{ f.focus({preventScroll:true}); }catch(x){} }, 350); }
@@ -385,9 +429,13 @@
   function atualiza(){ E.setADD(false); E.render(false); }
   function depoisSab(){ if (st.s==='Sortida') ir('rev'); else if (st.s==='Monte o seu') ir('gr'); else ir('sq'); }
   wz.addEventListener('click', function(e){
+    if (e.target.id === 'wz-sheet') return e.target.classList.remove('on');
     var b = e.target.closest('[data-wa]'); if (!b || b.disabled) return;
     var a = b.dataset.wa, v = b.dataset.wv;
     if (a==='fechar') return fechar();
+    if (a==='verSac') return abreSac();
+    if (a==='fechaSac') return $('#wz-sheet').classList.remove('on');
+    if (a==='pagar'){ $('#wz-sheet').classList.remove('on'); W.hist.push(W.p); W.p = 'dados'; return desenha(true); }
     if (a==='voltar') return voltar();
     if (a==='fmt'){ st.f = v; if (v==='t'){ st.q = 1; if (st.s==='Sortida' || st.s==='Meio a meio') st.s = 'Do seu jeito'; } else if (st.q===1 || st.q===2) st.q = 4; if (st.s==='Meio a meio') st.s = 'Sortida'; atualiza(); return ir('qtd'); }
     if (a==='prontas'){ W.grupo = v; return ir('prontas'); }
@@ -409,9 +457,9 @@
       if (W.p==='data') return ir('pres');
       if (W.p==='pres') return ir('pag');
     }
-    if (a==='add'){ if (E.incompleto()) return; E.SAC.push(E.itemAtual()); E.setADD(true); E.render(false); W.hist = []; return ir('sac'); }
-    if (a==='rm'){ E.SAC.splice(+v,1); if (!E.SAC.length) E.setADD(false); E.render(false); return desenha(false); }
-    if (a==='nova'){ W.hist = ['sac']; W.p = 'fmt'; return desenha(true); }
+    if (a==='add'){ if (E.incompleto()) return; E.SAC.push(E.itemAtual()); E.setADD(true); E.render(false); W.hist = []; ir('sac'); return bolsa(true); }
+    if (a==='rm'){ E.SAC.splice(+v,1); if (!E.SAC.length) E.setADD(false); E.render(false); var aberta = $('#wz-sheet').classList.contains('on'); desenha(false); if (aberta) abreSac(); return; }
+    if (a==='nova'){ st.sq = {}; st.mix = []; W.hist = ['sac']; W.p = 'fmt'; return desenha(true); }
     if (a==='fim'){ return ir('dados'); }
     if (a==='dia'){ var fd = $('#f-data'); fd.value = v; dispara(fd); return desenha(false); }
     if (a==='pres'){ var ck = $('#f-pres'); ck.checked = v==='1'; dispara(ck); W.presOk = true; if (v==='0') return ir('pag'); return desenha(false); }
