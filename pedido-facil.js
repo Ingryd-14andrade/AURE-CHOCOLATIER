@@ -158,7 +158,7 @@
 
   /* ---------- estrutura ---------- */
   var wz = document.createElement('div'); wz.id = 'wz'; wz.setAttribute('role','dialog'); wz.setAttribute('aria-modal','true'); wz.setAttribute('data-lenis-prevent','');
-  wz.innerHTML = '<div class="wz-top"><button type="button" data-wa="voltar" aria-label="Voltar">‹ Voltar</button><div class="wz-tt"><b>AURE</b><small id="wz-etapa"></small></div><button type="button" class="wz-bag" data-wa="verSac" id="wz-bagbt" aria-label="Ver minha sacola" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><i id="wz-qtd">0</i></button><button type="button" data-wa="fechar" aria-label="Fechar">✕</button></div>'
+  wz.innerHTML = '<div class="wz-top"><button type="button" data-wa="voltar" aria-label="Voltar">‹ Voltar</button><div class="wz-tt"><b>AURE</b><small id="wz-etapa"></small></div><button type="button" class="wz-bag" data-wa="verSac" id="wz-bagbt" aria-label="Ver minha sacola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><i id="wz-qtd">0</i></button><button type="button" data-wa="fechar" aria-label="Fechar">✕</button></div>'
     + '<div class="wz-bar"><i id="wz-prog"></i></div><div class="wz-body" id="wz-body"><div class="wz-in" id="wz-in"></div></div><div class="wz-foot" id="wz-foot"><div class="in" id="wz-fin"></div></div><div id="wz-hold" hidden></div><div id="wz-sheet" role="dialog" aria-label="Sua sacola"><div class="sh"><div class="puxa"></div><div class="in2" id="wz-shin"></div></div></div>';
   document.body.appendChild(wz);
   var body = $('#wz-body'), inn = $('#wz-in'), fin = $('#wz-fin'), hold = $('#wz-hold');
@@ -329,12 +329,17 @@
   }
   function bolsa(pulo){
     var n = E.SAC.length, bt = $('#wz-bagbt'); if (!bt) return;
-    bt.hidden = !n; $('#wz-qtd').textContent = n;
+    var q = $('#wz-qtd'); q.textContent = n; q.style.display = n ? '' : 'none';
     if (pulo){ bt.classList.remove('pulo'); void bt.offsetWidth; bt.classList.add('pulo'); }
   }
   function abreSac(){
     var sh = $('#wz-sheet');
-    if (!E.SAC.length){ sh.classList.remove('on'); return; }
+    if (!E.SAC.length){
+      var montando = ['fmt','prontas'].indexOf(W.p) < 0;
+      $('#wz-shin').innerHTML = '<p class="wz-k">Sacola</p><h2 class="wz-h" style="font-size:32px">Sua sacola está <em>vazia</em></h2><p class="wz-p">As caixas que você escolher aparecem aqui. Você pode abrir a sacola a qualquer momento para conferir.</p>'
+        + '<div class="bts"><button type="button" class="wz-bt pri" data-wa="fechaSac">'+(montando ? 'Continuar escolhendo' : 'Escolher uma caixa')+'</button></div>';
+      sh.classList.add('on'); return;
+    }
     $('#wz-shin').innerHTML = '<p class="wz-k">Já escolhido</p><h2 class="wz-h" style="font-size:32px">Sua <em>sacola</em></h2>' + listaSac()
       + '<div class="bts"><button type="button" class="wz-bt pri" data-wa="pagar">Ir para o pagamento →</button><button type="button" class="wz-bt sec" data-wa="fechaSac">Continuar escolhendo</button></div>';
     sh.classList.add('on');
