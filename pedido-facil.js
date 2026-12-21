@@ -54,12 +54,15 @@
   .wz-cnt span{font:500 14.5px Jost;border-radius:999px;padding:6px 14px;border:1px solid var(--ln);color:var(--ouro)}
   .wz-cnt span.ok{background:linear-gradient(150deg,#F6DCB4,#C9935A);border-color:transparent;color:#3a0812}
   /* sabores com foto */
-  .wz-sab{display:flex;gap:14px;align-items:stretch;border:1px solid var(--ln);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-radius:26px;padding:12px;transition:border-color .2s,background .2s;text-align:left;width:100%;font:inherit;color:inherit}
+  .wz-sab{display:flex;flex-direction:column;gap:12px;align-items:stretch;border:1px solid var(--ln);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-radius:26px;padding:12px;transition:border-color .2s,background .2s;text-align:left;width:100%;font:inherit;color:inherit}
   button.wz-sab{cursor:pointer}
   .wz-sab.on{border-color:var(--ouro);background:linear-gradient(160deg,rgba(233,197,154,.14),rgba(233,197,154,.03))}
-  .wz-ft{position:relative;flex:none;width:112px;height:112px;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 35% 30%,#6b3a26,#2a120a);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+  .wz-ft{position:relative;flex:none;width:100%;aspect-ratio:3.6/1;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 35% 30%,#6b3a26,#2a120a);box-shadow:0 10px 24px rgba(0,0,0,.4)}
   .wz-ft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .wz-ft .gr{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:7px;padding:16px}
+  .wz-ft .leg{position:absolute;right:8px;bottom:7px;font:400 11px Jost;letter-spacing:.08em;color:#FBEFE3;background:rgba(26,4,8,.6);border-radius:999px;padding:3px 9px}
+  .wz-ft img+.leg{display:inline-block}.wz-ft .leg{display:none}
+  .wz-sab .lin{display:flex;align-items:center;gap:12px;padding:0 6px 4px}
+  .wz-ft .gr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px}
   .wz-ft .gr i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.45)}
   .wz-ft .sem{position:absolute;left:0;right:0;bottom:7px;text-align:center;font:400 9.5px Jost;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,234,221,.55)}
   .wz-sab .n{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -67,7 +70,7 @@
   .wz-ings{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:7px}
   .wz-ings span{display:inline-flex;align-items:center;gap:6px;font:300 14.5px Jost;color:var(--sv)}
   .wz-ings i{width:9px;height:9px;border-radius:50%;flex:none}
-  .wz-sab .ctl{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .wz-sab .ctl{flex:none;display:flex;align-items:center;gap:8px}
   .wz-sab .ctl button{width:46px;height:46px;border-radius:50%;border:1px solid var(--ln);background:rgba(255,255,255,.05);font:400 24px Jost;color:var(--ouro);cursor:pointer}
   .wz-sab .ctl button.mais{background:linear-gradient(150deg,#F6DCB4,#C9935A);border:0;color:#3a0812}
   .wz-sab .ctl button:disabled{opacity:.25}
@@ -133,7 +136,7 @@
   .wz-lanc{max-width:620px;margin:10px auto 0;text-align:center}
   .wz-lanc .wz-bt{max-width:420px;margin:18px auto 0}
   .wz-lanc p{font:300 18px/1.5 Jost;opacity:.85}
-  @media (max-width:380px){.wz-op img{width:82px;height:82px}.wz-h{font-size:32px}.wz-ft{width:96px;height:96px}}
+  @media (max-width:380px){.wz-op img{width:82px;height:82px}.wz-h{font-size:32px}}
   `;
   var sEl = document.createElement('style'); sEl.textContent = css; document.head.appendChild(sEl);
 
@@ -189,7 +192,7 @@
   function foto(nome, desc){
     var gs = ings(desc);
     return '<span class="wz-ft"><span class="gr">'+gs.map(function(g){ return '<i style="background:'+(COR[g.toLowerCase()]||'#C9935A')+'"></i>'; }).join('')+'</span>'
-      + '<img src="sabor-'+slug(nome)+'.jpg" alt="Chocolate sabor '+esc(nome)+'" loading="lazy" onerror="this.remove()"></span>';
+      + '<img src="sabor-'+slug(nome)+'.jpg" alt="Chocolate sabor '+esc(nome)+'" loading="lazy" onerror="this.remove()"><span class="leg">Na foto: barrinha</span></span>';
   }
   function listaIngs(desc){ return '<span class="wz-ings">'+ings(desc).map(function(g){ return '<span><i style="background:'+(COR[g.toLowerCase()]||'#C9935A')+'"></i>'+esc(g.charAt(0).toUpperCase()+g.slice(1))+'</span>'; }).join('')+'</span>'; }
   function minPreco(f, q){ var m = 1e9; Object.keys(D.p).forEach(function(k){ var p = k.split('|'); if (p[1]===f+q && D.p[k] < m) m = D.p[k]; }); return m < 1e9 ? m : null; }
@@ -266,13 +269,13 @@
     var h = '<p class="wz-k">Os sabores</p><h1 class="wz-h">'+(tq===1?'Qual <em>sabor?</em>':'Escolha os <em>sabores</em>')+'</h1>';
     if (tq===1){
       h += '<p class="wz-p">Toque no sabor da sua barra.</p><div class="wz-g">';
-      SAB.forEach(function(s){ h += '<button type="button" class="wz-sab'+((st.sq[s[0]]||0)>0?' on':'')+'" data-wa="sq1" data-wv="'+esc(s[0])+'">'+foto(s[0], s[1])+'<span class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+'</span></button>'; });
+      SAB.forEach(function(s){ h += '<button type="button" class="wz-sab'+((st.sq[s[0]]||0)>0?' on':'')+'" data-wa="sq1" data-wv="'+esc(s[0])+'">'+foto(s[0], s[1])+'<span class="lin"><span class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+'</span></span></button>'; });
       return h + '</div>';
     }
     h += '<p class="wz-p">Use o <b>+</b> para colocar sabores na sua caixa de '+tq+'.</p>';
     h += '<div class="wz-cnt">'+sm+' de '+tq+' escolhidos<span class="'+(falta?'':'ok')+'">'+(falta ? 'Faltam '+falta : 'Pronto ✓')+'</span></div><div class="wz-g">';
     SAB.forEach(function(s){ var n = st.sq[s[0]]||0;
-      h += '<div class="wz-sab'+(n?' on':'')+'">'+foto(s[0], s[1])+'<div class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+'<div class="ctl"><button type="button" data-wa="sqd" data-wv="-1" data-wk="'+esc(s[0])+'" '+(n?'':'disabled')+' aria-label="Menos '+esc(s[0])+'">−</button><b>'+n+'</b><button type="button" class="mais" data-wa="sqd" data-wv="1" data-wk="'+esc(s[0])+'" '+(falta?'':'disabled')+' aria-label="Mais '+esc(s[0])+'">+</button></div></div></div>'; });
+      h += '<div class="wz-sab'+(n?' on':'')+'">'+foto(s[0], s[1])+'<div class="lin"><div class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+'</div><div class="ctl"><button type="button" data-wa="sqd" data-wv="-1" data-wk="'+esc(s[0])+'" '+(n?'':'disabled')+' aria-label="Menos '+esc(s[0])+'">−</button><b>'+n+'</b><button type="button" class="mais" data-wa="sqd" data-wv="1" data-wk="'+esc(s[0])+'" '+(falta?'':'disabled')+' aria-label="Mais '+esc(s[0])+'">+</button></div></div></div>'; });
     return h + '</div>';
   };
   T.gr = function(){
