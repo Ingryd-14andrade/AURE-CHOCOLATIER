@@ -644,7 +644,7 @@ async function boot(){
   try{ const g = await db.doc('config/geral').get(); if(!g.exists) await importarSeed(); }catch(e){}
   setTimeout(async()=>{ try{ const c = await db.doc('config/cardapio').get(); if(!c.exists) publicarCardapio(); }catch(e){} }, 4000);
   const pending = new Set([...Object.keys(COLS),'config']);
-  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; corrigir2112().then(lancar0112).then(lancarNotas2112); } };
+  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; corrigir2112().then(lancar0112).then(lancarNotas2112).then(lancarDallas2112); } };
   const fail = () => { clearTimeout(timer); mode='erro'; later(); };
   for (const [col,key] of Object.entries(COLS)){
     db.collection(col).onSnapshot(snap=>{ const o = {}; snap.docs.forEach(x=>{ o[x.id] = {id:x.id,...x.data()}; }); if(col==='encomendas'){ const a = {}, pz = {}; for(const k in o) (o[k].aguardandoZap ? pz : a)[k] = o[k]; S.enc = a; S.pend = pz; chegou(snap); } else S[key] = o; if(!snap.metadata.fromCache) done(col); later(); }, fail);
@@ -746,6 +746,22 @@ async function lancarNotas2112(){
     for(const w of Object.values(work)){ const b = clone(w); delete b.id; bt.set(db.collection('ingredientes').doc(w.id), b, {merge:true}); }
     bt.set(db.doc('config/geral'), {fixNotas2112:true}, {merge:true});
     await bt.commit(); if(n) toast(n+(n>1?' notas lançadas':' nota lançada'));
+  }catch(e){}
+}
+async function lancarDallas2112(){
+  /* lançamento único pedido pela Ingryd em 21/12: caixas de barra na Dallas (Silva Dalla Comércio), Pix R$ 46,90, 12 caixas */
+  if(!db || readOnly || (S.cfg&&S.cfg.fixDallas2112) || S.comp['dallas-2112']) return;
+  try{
+    const id = 'caixa-barra-dallas'; let w = null;
+    try{ const g = await db.collection('ingredientes').doc(id).get({source:'server'}); if(g.exists) w = g.data(); }catch(e){}
+    w = w || {cat:'embalagem', nome:'Caixa para barra (Dallas)', unid:'un', minimo:0, estoque:0, comprado:0, custo:0};
+    const est = Math.max(0, w.estoque||0);
+    w.custo = +((est*(w.custo||0) + 46.9)/(est + 12)).toFixed(4); w.estoque = (w.estoque||0) + 12; w.comprado = Math.max(0, w.estoque);
+    const bt = db.batch();
+    bt.set(db.collection('ingredientes').doc(id), w, {merge:true});
+    bt.set(db.collection('compras').doc('dallas-2112'), {data:'2026-12-21', loja:'Dallas Embalagens', total:46.9, itens:[{nome:w.nome, cat:'embalagem', qtd:12, valor:46.9, ingId:id}]});
+    bt.set(db.doc('config/geral'), {fixDallas2112:true}, {merge:true});
+    await bt.commit(); toast('Caixas da Dallas lançadas');
   }catch(e){}
 }
 async function importarSeed(){
