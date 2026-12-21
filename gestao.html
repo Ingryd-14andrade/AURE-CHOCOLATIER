@@ -766,6 +766,7 @@ async function lancarDallas2112(){
 }
 async function lancarSacolas2112(){
   /* lançamento único pedido pela Ingryd em 21/12: pacote com 10 sacolas, R$ 45,00 */
+  if(db && !readOnly && S.comp['sacolas-2112'] && S.comp['sacolas-2112'].loja==='Sacolas'){ try{ await db.collection('compras').doc('sacolas-2112').set({loja:'Papelaria Autoglass'},{merge:true}); }catch(e){} }
   if(!db || readOnly || (S.cfg&&S.cfg.fixSacolas2112) || S.comp['sacolas-2112']) return;
   try{
     const id = 'sacola-aure'; let w = null;
@@ -775,7 +776,7 @@ async function lancarSacolas2112(){
     w.custo = +((est*(w.custo||0) + 45)/(est + 10)).toFixed(4); w.estoque = (w.estoque||0) + 10; w.comprado = Math.max(0, w.estoque);
     const bt = db.batch();
     bt.set(db.collection('ingredientes').doc(id), w, {merge:true});
-    bt.set(db.collection('compras').doc('sacolas-2112'), {data:'2026-12-21', loja:'Sacolas', total:45, itens:[{nome:w.nome, cat:'embalagem', qtd:10, valor:45, ingId:id}]});
+    bt.set(db.collection('compras').doc('sacolas-2112'), {data:'2026-12-21', loja:'Papelaria Autoglass', total:45, itens:[{nome:w.nome, cat:'embalagem', qtd:10, valor:45, ingId:id}]});
     bt.set(db.doc('config/geral'), {fixSacolas2112:true}, {merge:true});
     await bt.commit(); toast('Sacolas lançadas');
   }catch(e){}
