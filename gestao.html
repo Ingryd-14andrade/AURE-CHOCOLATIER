@@ -674,6 +674,7 @@ async function corrigir2112(){
 }
 async function lancar0112(){
   /* lançamento único pedido pela Ingryd em 21/12: compra de 01/12, 1 meio amargo 40% (R$ 84,21) e 1 branco (R$ 97,17), Sicao 1,01 kg */
+  if(db && !readOnly && S.comp['sicao-0112'] && S.comp['sicao-0112'].loja==='Supermercado'){ try{ await db.collection('compras').doc('sicao-0112').set({loja:'Confeipan'},{merge:true}); }catch(e){} }
   if(!db || readOnly || (S.cfg&&S.cfg.fix0112) || S.comp['sicao-0112']) return;
   try{
     const bt = db.batch(), m = S.ing['choc-nobre-40'], b = S.ing['choc-nobre-branco'];
@@ -684,7 +685,7 @@ async function lancar0112(){
     const nb = {custo:+((eb*(b.custo||0) + 97.17)/(eb+1010)).toFixed(6), estoque:(b.estoque||0)+1010}; nb.comprado = Math.max(0, nb.estoque);
     bt.set(db.collection('ingredientes').doc('choc-nobre-40'), nm, {merge:true});
     bt.set(db.collection('ingredientes').doc('choc-nobre-branco'), nb, {merge:true});
-    bt.set(db.collection('compras').doc('sicao-0112'), {data:'2026-12-01', loja:'Supermercado', total:181.38, itens:[
+    bt.set(db.collection('compras').doc('sicao-0112'), {data:'2026-12-01', loja:'Confeipan', total:181.38, itens:[
       {nome:m.nome, cat:'chocolate', qtd:1010, valor:84.21, ingId:'choc-nobre-40'},
       {nome:b.nome, cat:'chocolate', qtd:1010, valor:97.17, ingId:'choc-nobre-branco'}]});
     bt.set(db.doc('config/geral'), {fix0112:true}, {merge:true});
