@@ -642,9 +642,10 @@ async function boot(){
   try{ d.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
   db = d;
   try{ const g = await db.doc('config/geral').get(); if(!g.exists) await importarSeed(); }catch(e){}
+  setTimeout(rodarCorrecoes, 2500);
   setTimeout(async()=>{ try{ const c = await db.doc('config/cardapio').get(); if(!c.exists) publicarCardapio(); }catch(e){} }, 4000);
   const pending = new Set([...Object.keys(COLS),'config']);
-  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; corrigir2112().then(lancar0112).then(lancarNotas2112).then(lancarDallas2112).then(lancarSacolas2112); } };
+  const done = k => { pending.delete(k); if(!pending.size){ clearTimeout(timer); mode='online'; } };
   const fail = () => { clearTimeout(timer); mode='erro'; later(); };
   for (const [col,key] of Object.entries(COLS)){
     db.collection(col).onSnapshot(snap=>{ const o = {}; snap.docs.forEach(x=>{ o[x.id] = {id:x.id,...x.data()}; }); if(col==='encomendas'){ const a = {}, pz = {}; for(const k in o) (o[k].aguardandoZap ? pz : a)[k] = o[k]; S.enc = a; S.pend = pz; chegou(snap); } else S[key] = o; if(!snap.metadata.fromCache) done(col); later(); }, fail);
@@ -652,6 +653,21 @@ async function boot(){
   db.collection('pagamentos').onSnapshot(snap=>{ snap.docs.forEach(x=>{ const d = x.data(); if(!d.verificado) filaPed = filaPed.then(()=>conferirPagto(x.id, d)); }); }, ()=>{});
   db.doc('config/precos').onSnapshot(s=>{ if(s.exists){ S.calc = s.data(); later(); } }, ()=>{});
   db.doc('config/geral').onSnapshot(s=>{ S.cfg = Object.assign({markup:3}, s.exists?s.data():{}); if(!s.metadata.fromCache) done('config'); later(); }, fail);
+}
+let correcoesRodando = false;
+async function rodarCorrecoes(){
+  if(!db || correcoesRodando) return; correcoesRodando = true;
+  try{
+    const [g,c,i] = await Promise.all([db.doc('config/geral').get({source:'server'}), db.collection('compras').get({source:'server'}), db.collection('ingredientes').get({source:'server'})]);
+    S.cfg = Object.assign({}, S.cfg, g.exists ? g.data() : {});
+    c.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; });
+    i.docs.forEach(x=>{ S.ing[x.id] = {id:x.id, ...x.data()}; });
+  }catch(e){ correcoesRodando = false; setTimeout(rodarCorrecoes, 15000); return; }
+  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112]){
+    try{ await f(); }catch(e){}
+    try{ const cs = await db.collection('compras').get({source:'server'}); cs.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; }); }catch(e){}
+  }
+  later();
 }
 async function corrigir2112(){
   /* correção única pedida pela Ingryd em 21/12: Vila Rubim duplicada e Confeipan 2.050 g por R$ 147,48 */
