@@ -678,7 +678,7 @@ async function lancar0112(){
   if(db && !readOnly && c0){
     const up = {};
     if(c0.loja==='Supermercado') up.loja = 'Confeipan';
-    if(!(c0.itens||[]).some(i=>/luva/i.test(i.nome||''))){ up.itens = (c0.itens||[]).concat([{nome:'Luva descartável (caixa, padaria)', cat:'gasto', qtd:1, valor:25},{nome:'Touca descartável (10 un)', cat:'gasto', qtd:10, valor:8}]); up.total = 214.38; }
+    if(!(c0.itens||[]).some(i=>/luva/i.test(i.nome||''))){ up.itens = (c0.itens||[]).concat([{nome:'Luva descartável (caixa, tamanho padrão)', cat:'gasto', qtd:1, valor:25},{nome:'Touca descartável (10 un)', cat:'gasto', qtd:10, valor:8}]); up.total = 214.38; }
     if(Object.keys(up).length){ try{ await db.collection('compras').doc('sicao-0112').set(up,{merge:true}); }catch(e){} }
   }
   if(!db || readOnly || (S.cfg&&S.cfg.fix0112) || S.comp['sicao-0112']) return;
@@ -694,7 +694,7 @@ async function lancar0112(){
     bt.set(db.collection('compras').doc('sicao-0112'), {data:'2026-12-01', loja:'Confeipan', total:214.38, itens:[
       {nome:m.nome, cat:'chocolate', qtd:1010, valor:84.21, ingId:'choc-nobre-40'},
       {nome:b.nome, cat:'chocolate', qtd:1010, valor:97.17, ingId:'choc-nobre-branco'},
-      {nome:'Luva descartável (caixa, padaria)', cat:'gasto', qtd:1, valor:25},
+      {nome:'Luva descartável (caixa, tamanho padrão)', cat:'gasto', qtd:1, valor:25},
       {nome:'Touca descartável (10 un)', cat:'gasto', qtd:10, valor:8}]});
     bt.set(db.doc('config/geral'), {fix0112:true}, {merge:true});
     await bt.commit(); toast('Compra de 01/12 lançada');
