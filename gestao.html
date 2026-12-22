@@ -2315,6 +2315,7 @@ function drawEnc(){
     <div class="res"><div><b id="e-tot">${brl(encTotal())}</b><small>TOTAL</small></div><div><b id="e-sin">${brl(ed.sinal)}</b><small>SINAL</small></div><div><b id="e-rec">${brl(encTotal()-(ed.sinal||0))}</b><small>A RECEBER</small></div></div>
     <button class="btn p" data-act="e-salvar">${novo?'SALVAR ENCOMENDA':'SALVAR ALTERAÇÕES'}</button>
     ${novo?'':`<button class="btn" data-act="nota" data-id="${ed.id}">🧾 IMPRIMIR NOTINHA</button>`}
+    ${novo?'':`<button class="btn" data-act="e-dup">📄 DUPLICAR PARA OUTRA PESSOA</button>`}
     ${!novo && ed.presente?`<button class="btn" data-act="ct-do-pedido" data-id="${ed.id}">💌 FAZER O CARTÃO DE PRESENTE</button>`:''}
     ${novo||ed.status==='entregue'?'':`<div class="two"><button class="btn" data-act="e-pronta">${ed.status==='pronta'?'VOLTAR A PRODUZIR':'MARCAR PRONTA'}</button><button class="btn p" data-act="e-entregar">ENTREGUE</button></div>`}
     <div><div class="lab" style="margin-bottom:8px">MENSAGENS PARA O CLIENTE</div><div class="msgs" id="e-msgs">${encMsgs()}</div></div>
@@ -2602,6 +2603,9 @@ const A = {
   'e-50':()=>{ readEnc(); ed.sinal = Math.round(encTotal()/2*100)/100; $('#e-sinal').value = fmt(ed.sinal,2); encLive(); },
   'e-100':()=>{ readEnc(); ed.sinal = encTotal(); $('#e-sinal').value = fmt(ed.sinal,2); encLive(); },
   'e-salvar':()=>salvarEnc(true),
+  'e-dup':()=>{ readEnc(); const de = ed.cliente;
+    ed = {id:uid(), cliente:'', tel:'', entrega:addDias(3), hora:'', itens:[], pag:ed.pag||'Pix', sinal:0, obs:'', status:'aberta', novo:true, presente:false, cartao:'', q:clone(ed.q||{}), cx:clone(ed.cx||[])};
+    drawEnc(); toast('Cópia do pedido de '+(de||'cliente')+' · preencha os dados da nova pessoa'); setTimeout(()=>{ const i = $('#e-cli'); if(i) i.focus(); }, 350); },
   'e-pronta':async ()=>{ readEnc(); ed.status = ed.status==='pronta'?'aberta':'pronta'; const b = await salvarEnc(true); if(b && b.status==='pronta'){ try{ await baixaPedido(b.id); }catch(x){} } },
   'e-entregar':(d,el)=>entregarEnc(el),
   'e-del':(d,el)=>{ if(!arm('e'+ed.id)){ el.textContent = 'TOQUE DE NOVO PARA APAGAR'; return; } del('encomendas',ed.id).then(()=>{ close(); toast('Encomenda apagada'); }).catch(()=>{}); },
