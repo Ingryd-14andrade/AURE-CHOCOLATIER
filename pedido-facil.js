@@ -179,9 +179,9 @@
 
   /* ---------- dados auxiliares ---------- */
   var FMT = {
-    q:{nome:'Quadradinhos', img:'q-glow.jpg', txt:'Pedacinhos de cerca de 19 g, em caixas com 4, 6 ou 10'},
+    q:{nome:'Quadradinhos', img:'q-glow.jpg', txt:'Pedacinhos de cerca de 17 g, em caixas com 4, 6 ou 10'},
     b:{nome:'Barrinhas', img:'b-fila.jpg', txt:'Barrinhas de cerca de 20 g, em caixas com 4, 6 ou 10'},
-    t:{nome:'Barra de 55 g', img:'tab-marm.jpg', txt:'Barra inteira, em caixa presente'}
+    t:{nome:'Barra de 115 g', img:'tab-marm.jpg', txt:'Barra inteira, em caixa presente'}
   };
   var CH = [
     {c:'40', nome:'Meio amargo 40%', txt:'Equilibrado e cremoso', cor:'radial-gradient(circle at 35% 30%,#8a5236,#4a2414)'},
@@ -307,7 +307,7 @@
     return Object.keys(st.sq).filter(function(k){ return st.sq[k]>0; }).map(function(k){ return totQ()===1 ? k : st.sq[k]+' '+k; }).join(', ');
   }
   function descChoc(){ return st.c==='mx' ? st.c2.map(function(c){ return CHN[c]; }).join(' e ') : CHN[st.c]; }
-  function descTam(){ return st.f==='t' ? (st.q===1 ? '1 barra de 55 g' : 'Caixa com 2 barras de 55 g') : 'Caixa com '+totQ()+' '+FMT[st.f].nome.toLowerCase(); }
+  function descTam(){ return st.f==='t' ? (st.q===1 ? '1 barra de 115 g' : 'Caixa com 2 barras de 115 g') : 'Caixa com '+totQ()+' '+FMT[st.f].nome.toLowerCase(); }
   T.rev = function(){
     var p = E.preco();
     return '<p class="wz-k">Quase lá</p><h1 class="wz-h">Confira sua <em>caixa</em></h1><p class="wz-p">Se estiver tudo certo, coloque na sacola.</p>'
