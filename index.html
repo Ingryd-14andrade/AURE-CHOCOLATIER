@@ -747,6 +747,8 @@ void main(){
     var p = PRONTAS[+t.dataset.pronta]; aplica(p.st); ADD = false; modo('monte'); render(true);
     irPara(document.querySelector('#monte .recibo'));
   });
+  window.AURE_ENG = {st:st, D:D, render:render, preco:preco, itemAtual:itemAtual, incompleto:incompleto, totQ:totQ, somaSq:somaSq, SAC:SAC, PRONTAS:PRONTAS, aplica:aplica, precoDe:precoDe, chTxt:chTxt, sabTxt:sabTxt, MIX:MIX,
+    getADD:function(){ return ADD; }, setADD:function(v){ ADD = v; }, itensPedido:itensPedido};
   /* ===== sabores por formato ===== */
   var SF = {q:['q-glow.jpg','Quadradinhos · ≈ 17 g cada','q4'], b:['b-fila.jpg','Barrinhas · ≈ 20 g cada','b4'], t:['tab-marm.jpg','Barra de 115 g · em caixa presente','t1']};
   var slug = function(x){ return x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'); };
@@ -916,20 +918,24 @@ void main(){
   gsap.from('#gigante', {yPercent:30, opacity:0, duration:1.6, ease:'expo.out', scrollTrigger:{trigger:'#gigante', start:'top 95%'}});
   addEventListener('load', function(){ ScrollTrigger.refresh(); });
   /* preços atualizados pelo app (config/cardapio, leitura pública) */
+  function aplicarCardapio(c){
+    if (!c) return; if (window.AURE_SET_PAGS && c.pags) window.AURE_SET_PAGS(c.pags||[], c.taxas||null); if (!c.p) return;
+    D.p = c.p;
+    if (c.mix){ var m = c.mix; MIX.graos = m.graos||MIX.graos; MIX.choc = m.choc||MIX.choc; MIX.mk = m.mk||MIX.mk; MIX.mo = m.mo||MIX.mo;
+      if (m.emb){ MIX.q = m.emb.q; MIX.b = m.emb.b; MIX.t = m.emb.t; } if (m.fmt){ MIX.fmt = m.fmt; MIX.peB = (m.fmt.b||{}).extra||MIX.peB; } }
+    document.querySelectorAll('.sbi[data-sabor]').forEach(function(el){
+      var n = el.getAttribute('data-sabor'), vs = Object.keys(D.p).filter(function(k){ return k.indexOf(n+'|')===0; }).map(function(k){ return D.p[k]; });
+      var sm = el.querySelector('.sp'); if (vs.length && sm){ var b = sm.querySelector('small'); sm.innerHTML = ''; if (b) sm.appendChild(b); sm.appendChild(document.createTextNode(brl(Math.min.apply(null,vs)))); }
+    });
+    try{ render(false); }catch(e){}
+  }
   function carregarPrecos(){
     try{
       if (!window.firebase || !window.FIREBASE || /^COLE/.test(window.FIREBASE.apiKey)) return;
       if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE);
       firebase.firestore().doc('config/cardapio').get().then(function(s){
-        if (!s.exists) return; var c = s.data(); if (c && window.AURE_SET_PAGS) window.AURE_SET_PAGS(c.pags||[], c.taxas||null); if (!c || !c.p) return;
-        D.p = c.p;
-        if (c.mix){ var m = c.mix; MIX.graos = m.graos||MIX.graos; MIX.choc = m.choc||MIX.choc; MIX.mk = m.mk||MIX.mk; MIX.mo = m.mo||MIX.mo;
-          if (m.emb){ MIX.q = m.emb.q; MIX.b = m.emb.b; MIX.t = m.emb.t; } if (m.fmt){ MIX.fmt = m.fmt; MIX.peB = (m.fmt.b||{}).extra||MIX.peB; } }
-        document.querySelectorAll('.sbi[data-sabor]').forEach(function(el){
-          var n = el.getAttribute('data-sabor'), vs = Object.keys(D.p).filter(function(k){ return k.indexOf(n+'|')===0; }).map(function(k){ return D.p[k]; });
-          var sm = el.querySelector('.sp'); if (vs.length && sm){ var b = sm.querySelector('small'); sm.innerHTML = ''; if (b) sm.appendChild(b); sm.appendChild(document.createTextNode(brl(Math.min.apply(null,vs)))); }
-        });
-        try{ render(false); }catch(e){}
+        var c = s.exists ? s.data() : {};
+        aplicarCardapio(c);
       }, function(){});
     }catch(e){}
   }
@@ -1215,4 +1221,5 @@ document.getElementById('rolar').addEventListener('click', function(e){ e.preven
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
 })();
 </script>
+<script src="pedido-facil.js?v=10"></script>
 </body></html>
