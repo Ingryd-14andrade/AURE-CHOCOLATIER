@@ -657,7 +657,7 @@ async function boot(){
 async function ajusteEstoque2112(){
   /* ajuste único pedido pela Ingryd em 21/12: estoque pesado e contado por ela */
   if(!db || readOnly || (S.cfg&&S.cfg.fixEstoque2112)) return;
-  const PESO = {'choc-nobre-40':4080,'choc-nobre-75':1000,'choc-nobre-branco':664,'damasco':376,'amendoa':232,'mxxsfhp5plfbx':168,'avela':254,'para':105,'nozes':74,'chips-coco':104,'uva-passa':204,'pistache':34,'goji':40,'caju':363,
+  const PESO = {'choc-nobre-40':4880,'choc-nobre-75':1000,'choc-nobre-branco':664,'damasco':376,'amendoa':232,'mxxsfhp5plfbx':168,'avela':254,'para':105,'nozes':74,'chips-coco':104,'uva-passa':204,'pistache':34,'goji':40,'caju':363,
     'caixa-barra-dallas':12,'caixa-cromus':2,'mxjkkayejaqnu':0};
   const NOMES = {'caixa-barra-dallas':'Caixa branca para barra 55 g','caixa-cromus':'Caixa de Natal para barra 55 g (Cromus)'};
   const NOVAS = {'caixa-4':{cat:'embalagem', nome:'Caixa para 4 quadradinhos ou palitos', unid:'un', minimo:0, custo:3.86, estoque:5, comprado:5},
@@ -673,6 +673,11 @@ async function ajusteEstoque2112(){
     await bt.commit(); toast('Estoque atualizado com a pesagem');
   }catch(e){}
 }
+async function ajuste40(){
+  /* correção pedida pela Ingryd em 21/12: meio amargo 40% pesado = 4.880 g */
+  if(!db || readOnly || (S.cfg&&S.cfg.fix40b)) return;
+  try{ const bt = db.batch(); bt.set(db.collection('ingredientes').doc('choc-nobre-40'), {estoque:4880, comprado:4880}, {merge:true}); bt.set(db.doc('config/geral'), {fix40b:true}, {merge:true}); await bt.commit(); }catch(e){}
+}
 let correcoesRodando = false;
 async function rodarCorrecoes(){
   if(!db || correcoesRodando) return; correcoesRodando = true;
@@ -682,7 +687,7 @@ async function rodarCorrecoes(){
     c.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; });
     i.docs.forEach(x=>{ S.ing[x.id] = {id:x.id, ...x.data()}; });
   }catch(e){ correcoesRodando = false; setTimeout(rodarCorrecoes, 15000); return; }
-  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112, ajusteEstoque2112]){
+  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112, ajusteEstoque2112, ajuste40]){
     try{ await f(); }catch(e){}
     try{ const cs = await db.collection('compras').get({source:'server'}); cs.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; }); }catch(e){}
   }
