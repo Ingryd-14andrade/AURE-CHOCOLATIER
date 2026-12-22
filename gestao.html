@@ -678,6 +678,17 @@ async function ajuste40(){
   if(!db || readOnly || (S.cfg&&S.cfg.fix40b)) return;
   try{ const bt = db.batch(); bt.set(db.collection('ingredientes').doc('choc-nobre-40'), {estoque:4880, comprado:4880}, {merge:true}); bt.set(db.doc('config/geral'), {fix40b:true}, {merge:true}); await bt.commit(); }catch(e){}
 }
+async function ajusteEstoque2112b(){
+  /* ajuste único pedido pela Ingryd em 21/12 (2ª parte da contagem) */
+  if(!db || readOnly || (S.cfg&&S.cfg.fixEstoque2112b)) return;
+  const Q = {'amendoim':0, 'blueberry':0, 'mxjkmvyrcqcwn':0, 'mycryo':550, 'papel-seda':5, 'sacola-aure':0};
+  try{
+    const bt = db.batch();
+    for(const [id,q] of Object.entries(Q)) bt.set(db.collection('ingredientes').doc(id), {estoque:q, comprado:q}, {merge:true});
+    bt.set(db.doc('config/geral'), {fixEstoque2112b:true}, {merge:true});
+    await bt.commit();
+  }catch(e){}
+}
 let correcoesRodando = false;
 async function rodarCorrecoes(){
   if(!db || correcoesRodando) return; correcoesRodando = true;
@@ -687,7 +698,7 @@ async function rodarCorrecoes(){
     c.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; });
     i.docs.forEach(x=>{ S.ing[x.id] = {id:x.id, ...x.data()}; });
   }catch(e){ correcoesRodando = false; setTimeout(rodarCorrecoes, 15000); return; }
-  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112, ajusteEstoque2112, ajuste40]){
+  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112, ajusteEstoque2112, ajuste40, ajusteEstoque2112b]){
     try{ await f(); }catch(e){}
     try{ const cs = await db.collection('compras').get({source:'server'}); cs.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; }); }catch(e){}
   }
