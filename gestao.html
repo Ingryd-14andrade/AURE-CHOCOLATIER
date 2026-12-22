@@ -689,6 +689,16 @@ async function ajusteEstoque2112b(){
     await bt.commit();
   }catch(e){}
 }
+async function lancarMycryoAntigo(){
+  /* lançamento único pedido pela Ingryd em 21/12: Mycryo anterior, 50 g por R$ 75,00, já usado (não entra no estoque) */
+  if(!db || readOnly || (S.cfg&&S.cfg.fixMycryo1) || S.comp['mycryo-antigo']) return;
+  try{
+    const bt = db.batch();
+    bt.set(db.collection('compras').doc('mycryo-antigo'), {data:'2026-11-21', loja:'Mycryo (compra anterior)', total:75, itens:[{nome:'Mycryo (manteiga de cacau)', cat:'chocolate', qtd:50, valor:75, ingId:'mycryo'}]});
+    bt.set(db.doc('config/geral'), {fixMycryo1:true}, {merge:true});
+    await bt.commit();
+  }catch(e){}
+}
 let correcoesRodando = false;
 async function rodarCorrecoes(){
   if(!db || correcoesRodando) return; correcoesRodando = true;
@@ -698,7 +708,7 @@ async function rodarCorrecoes(){
     c.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; });
     i.docs.forEach(x=>{ S.ing[x.id] = {id:x.id, ...x.data()}; });
   }catch(e){ correcoesRodando = false; setTimeout(rodarCorrecoes, 15000); return; }
-  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112, ajusteEstoque2112, ajuste40, ajusteEstoque2112b]){
+  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112, ajusteEstoque2112, ajuste40, ajusteEstoque2112b, lancarMycryoAntigo]){
     try{ await f(); }catch(e){}
     try{ const cs = await db.collection('compras').get({source:'server'}); cs.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; }); }catch(e){}
   }
