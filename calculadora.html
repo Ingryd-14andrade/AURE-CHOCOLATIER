@@ -154,7 +154,7 @@ label.l{font-weight:600;font-size:15px}
     <div class="step"><i>1</i><div><h2 id="c1">Quantos chocolates?</h2><small>Toque no tamanho da caixa</small></div></div>
     <div class="chips-label">Quadradinhos</div><div class="chips" id="t-q"></div>
     <div class="chips-label">Barrinhas</div><div class="chips" id="t-b"></div>
-    <div class="chips-label">Barra 55 g</div><div class="chips" id="t-t"></div>
+    <div class="chips-label">Barra 115 g</div><div class="chips" id="t-t"></div>
     <div id="t-livre" hidden><label class="l" for="k-q">Quantos chocolates?</label><div class="stepper"><button data-act="kq" data-d="-1" aria-label="Menos">−</button><input id="k-q" inputmode="numeric" value="12" aria-label="Quantidade"><button data-act="kq" data-d="1" aria-label="Mais">+</button></div><div class="hint">A caixa grande ainda é estimada (R$ 4 a R$ 4,50).</div></div>
   </section>
   <section class="card" aria-labelledby="c2">
@@ -488,8 +488,13 @@ function kitCalc(){
   const emb = (T.emb||[]).reduce((s,e)=>s+embPrice(e),0) + n*(T.peca||[]).reduce((s,e)=>s+embPrice(e),0);
   const custo = n*pc.c + emb;
   const mo = Object.assign({hora:0,min:0,pecas:21}, k.mo||{});
-  const moKit = n*(T.mo!=null ? T.mo : (mo.pecas>0 ? mo.hora*mo.min/60/mo.pecas : 0));
-  const preco = near90(custo*(k.mk||3) + moKit, 0);
+  const pecasH = /barrinh/i.test(T.n) ? (mo.pecasB||mo.pecas) : mo.pecas;
+  const moKit = n*(T.mo!=null ? T.mo : (pecasH>0 ? mo.hora*mo.min/60/pecasH : 0));
+  let preco = near90(custo*(k.mk||3) + moKit, 0);
+  /* regra da Aure (21/12): nunca abaixo do preço que já era cobrado (mesma tabela do sistema e do site) */
+  const fq = /quadradinh/i.test(T.n) ? 'q' : /barrinh/i.test(T.n) ? 'b' : /55 g/i.test(T.n) ? 't' : '';
+  const cc = {'Chocolate meio amargo':'40','Chocolate amargo 75%':'75','Chocolate branco':'br'}[K.base];
+  const piso = (CFG.piso && K.nome && fq && cc && !T.livre) ? Number(CFG.piso[K.nome+'|'+fq+T.q+'|'+cc])||0 : 0; if(piso > preco) preco = piso;
   return {custo,preco,k,T,moKit,n};
 }
 function descKit(){ if(K.nome==='Sortida') return 'Sortida: um de cada sabor da casa, '+K.base.replace('Chocolate ','').toLowerCase(); if(!K.nome) return 'Monte o seu: '+K.base.replace('Chocolate ','').toLowerCase()+(K.graos.length?' com '+K.graos.map(g=>g.toLowerCase()).join(', '):''); const v = KITS[K.nome]; return K.nome+': '+K.base.replace('Chocolate ','').toLowerCase()+' com '+v.g.map(g=>g.toLowerCase()).join(', '); }
@@ -506,7 +511,7 @@ function kitUI(){
 }
 function kitTot(){
   const {custo,preco,T,moKit,n} = kitCalc();
-  const tn = T.livre ? n+' '+T.n.replace(/ \(.*\)/,'') : T.n;
+  const tn = (T.livre ? n+' '+T.n.replace(/ \(.*\)/,'') : T.n).replace('55 g','115 g');
   $('#k-desc').textContent = descKit();
   $('#k-det').textContent = `Caixa com ${tn}`;
   $('#k-preco').textContent = brl(preco);

@@ -659,7 +659,7 @@ async function ajusteEstoque2112(){
   if(!db || readOnly || (S.cfg&&S.cfg.fixEstoque2112)) return;
   const PESO = {'choc-nobre-40':4880,'choc-nobre-75':1000,'choc-nobre-branco':664,'damasco':376,'amendoa':232,'mxxsfhp5plfbx':168,'avela':254,'para':105,'nozes':74,'chips-coco':104,'uva-passa':204,'pistache':34,'goji':40,'caju':363,
     'caixa-barra-dallas':12,'caixa-cromus':2,'mxjkkayejaqnu':0};
-  const NOMES = {'caixa-barra-dallas':'Caixa branca para barra 55 g','caixa-cromus':'Caixa de Natal para barra 55 g (Cromus)'};
+  const NOMES = {'caixa-barra-dallas':'Caixa branca para barra 115 g','caixa-cromus':'Caixa de Natal para barra 115 g (Cromus)'};
   const NOVAS = {'caixa-4':{cat:'embalagem', nome:'Caixa para 4 quadradinhos ou palitos', unid:'un', minimo:0, custo:3.86, estoque:5, comprado:5},
     'caixa-6':{cat:'embalagem', nome:'Caixa para 6 unidades', unid:'un', minimo:0, custo:3.86, estoque:13, comprado:13}};
   try{
@@ -699,6 +699,19 @@ async function lancarMycryoAntigo(){
     await bt.commit();
   }catch(e){}
 }
+async function aplicarPrecos2112(){
+  /* aplicação única aprovada pela Ingryd em 21/12: custos reais numa tabela só (calculadora, sistema e site) */
+  if(!db || readOnly || (S.cfg&&S.cfg.fixPrecos2112)) return;
+  try{
+    const C = {"ings": [{"cat": "chocolate", "n": "Chocolate meio amargo", "p": 92.4}, {"cat": "chocolate", "n": "Chocolate amargo 75%", "p": 192.91}, {"cat": "chocolate", "n": "Chocolate branco", "p": 105.12}, {"cat": "castanha", "n": "Castanha de caju", "p": 113.5}, {"cat": "castanha", "n": "Amêndoa", "p": 101.99}, {"cat": "castanha", "n": "Avelã", "p": 128.87}, {"cat": "castanha", "n": "Castanha-do-pará", "p": 102.83}, {"cat": "castanha", "n": "Nozes", "p": 81.47}, {"cat": "castanha", "n": "Pistache", "p": 300.77}, {"cat": "castanha", "n": "Amendoim", "p": 22.78}, {"cat": "fruta", "n": "Damasco", "p": 133.86}, {"cat": "fruta", "n": "Blueberry", "p": 172.66}, {"cat": "fruta", "n": "Goji berry", "p": 75.66}, {"cat": "fruta", "n": "Uva passa", "p": 57.59}, {"cat": "fruta", "n": "Coco em chips", "p": 86.3}, {"cat": "fruta", "n": "Framboesa liofilizada", "p": 0}, {"cat": "outro", "n": "Leite condensado", "p": 15.16}, {"cat": "outro", "n": "Creme de leite", "p": 15.95}, {"cat": "outro", "n": "Leite em pó Ninho", "p": 55.24}], "embs": [{"n": "Saquinho", "p": 0.08, "t": "peca"}, {"n": "Adesivo", "p": 1.41, "t": "peca"}, {"n": "Forminha 4 pétalas", "p": 0.06, "t": "peca"}, {"n": "Pote 170 ml", "p": 0.4, "t": "peca"}, {"n": "Caixa 4 doces (Papieri)", "p": 1.32, "t": "cx"}, {"n": "Caixa 8 (estimada)", "p": 2.2, "t": "cx"}, {"n": "Caixa 10 (estimada)", "p": 2.5, "t": "cx"}, {"n": "Caixa 6 barras (estimada)", "p": 2.5, "t": "cx"}, {"n": "Caixa 10 barras (estimada)", "p": 3.5, "t": "cx"}, {"n": "Caixa S12 (Rizzo)", "p": 1.89, "t": "cx"}, {"n": "Caixa grande (estimada)", "p": 4, "t": "cx"}, {"n": "Caixa grande barras (estimada)", "p": 4.5, "t": "cx"}, {"n": "Caixa S4 (Rizzo)", "p": 2.89, "t": "cx"}, {"n": "Caixa Cromus tablete", "p": 6.79, "t": "cx"}, {"n": "Caixa Cromus P6", "p": 4.29, "t": "cx"}, {"n": "Sacola de papel", "p": 2.79, "t": "cx"}, {"n": "Fita (metro)", "p": 0, "t": "cx"}, {"n": "Adesivo com logo", "p": 0.09, "t": "cx"}, {"n": "Papel de seda", "p": 0.17, "t": "cx"}, {"n": "Cartão", "p": 0, "t": "cx"}, {"n": "Medalhão Aure", "p": 0.46, "t": "cx"}, {"n": "Caixa 4 (Dallas)", "p": 3.86, "t": "cx"}, {"n": "Caixa 6 (Dallas)", "p": 3.86, "t": "cx"}, {"n": "Caixa barra 55 g (Dallas)", "p": 3.91, "t": "cx"}], "receitas": {"Barrinha": {"rend": 10, "ings": [["Chocolate meio amargo", 160], ["Castanha de caju", 30], ["Damasco", 30]]}, "Rodinha": {"rend": 8, "ings": [["Chocolate meio amargo", 224], ["Amêndoa", 32], ["Blueberry", 32], ["Damasco", 32]]}, "Medalhão": {"rend": 10, "ings": [["Chocolate meio amargo", 100]]}}, "caixas": {"Petit": {"p": 4, "e": [["Caixa S12 (Rizzo)", 1], ["Fita (metro)", 0.6], ["Adesivo com logo", 1], ["Papel de seda", 1], ["Cartão", 1]]}, "Classique": {"p": 8, "e": [["Caixa S4 (Rizzo)", 1], ["Medalhão Aure", 1], ["Fita (metro)", 0.8], ["Adesivo com logo", 1], ["Papel de seda", 1], ["Cartão", 1]]}, "Grand Aure": {"p": 12, "e": [["Caixa S4 (Rizzo)", 1], ["Medalhão Aure", 1], ["Fita (metro)", 0.8], ["Adesivo com logo", 1], ["Papel de seda", 1], ["Cartão", 1]]}}, "txc": 3, "txi": 15, "fixo": 0, "atualizado": "2026-12-21", "kit": {"mk": 2, "gChocB": 16.1, "gGraoB": 3.9, "pecas": 5, "gChoc": 13.9, "gGrao": 3.1, "base": {"Chocolate meio amargo": 11.5, "Chocolate amargo 75%": 11.5, "Chocolate branco": 11.5}, "add": {"simples": 2, "nobre": 4.5, "pistache": 8}, "caixa": 15, "cxEmb": "Caixa Cromus tablete", "tier": {}, "tam": [{"n": "4 quadradinhos", "q": 4, "emb": ["Caixa 4 (Dallas)", "Adesivo", "Papel de seda"], "taxa": 4.5}, {"n": "6 quadradinhos", "q": 6, "emb": ["Caixa 6 (Dallas)", "Adesivo", "Papel de seda"], "taxa": 13.5}, {"n": "10 quadradinhos", "q": 10, "emb": ["Caixa 10 (estimada)", "Adesivo", "Papel de seda"], "taxa": 8}, {"n": "quadradinhos (mais de 10)", "q": 12, "livre": true, "emb": ["Caixa grande (estimada)", "Adesivo", "Papel de seda"], "taxa": 12.5}, {"n": "4 barrinhas", "q": 4, "emb": ["Caixa 4 (Dallas)", "Adesivo", "Papel de seda"], "taxa": 15.5, "extra": 0.08, "peca": ["Saquinho"]}, {"n": "6 barrinhas", "q": 6, "emb": ["Caixa 6 (Dallas)", "Adesivo", "Papel de seda"], "taxa": 8, "extra": 0.08, "peca": ["Saquinho"]}, {"n": "10 barrinhas", "q": 10, "emb": ["Caixa 10 barras (estimada)", "Adesivo", "Papel de seda"], "taxa": 11, "extra": 0.08, "peca": ["Saquinho"]}, {"n": "barrinhas (mais de 10)", "q": 12, "livre": true, "emb": ["Caixa grande barras (estimada)", "Adesivo", "Papel de seda"], "taxa": 14, "extra": 0.08, "peca": ["Saquinho"]}, {"n": "1 barra 55 g", "lab": "1 barra", "q": 1, "emb": ["Caixa Cromus tablete", "Adesivo", "Papel de seda"], "peca": [], "gc": 100.4, "gg": 14.6, "mo": 5, "cx2": true}, {"n": "2 barras 55 g", "lab": "Caixa com 2", "q": 2, "emb": ["Caixa Cromus tablete", "Adesivo", "Papel de seda"], "gc": 100.4, "gg": 14.6, "mo": 5}], "mo": {"hora": 20, "min": 60, "pecas": 42, "pecasB": 30}}, "piso": {"Clássica|q4|40": 22.9, "Clássica|q4|75": 33.9, "Clássica|q4|br": 28.9, "Clássica|q6|40": 37.9, "Clássica|q6|75": 54.9, "Clássica|q6|br": 47.9, "Clássica|q10|40": 52.9, "Clássica|q10|75": 80.9, "Clássica|q10|br": 68.9, "Clássica|b4|40": 31.9, "Clássica|b4|75": 43.9, "Clássica|b4|br": 38.9, "Clássica|b6|40": 36.9, "Clássica|b6|75": 54.9, "Clássica|b6|br": 46.9, "Clássica|b10|40": 59.9, "Clássica|b10|75": 87.9, "Clássica|b10|br": 76.9, "Clássica|t1|40": 24.9, "Clássica|t1|75": 33.9, "Clássica|t1|br": 29.9, "Clássica|t2|40": 38.9, "Clássica|t2|75": 54.9, "Clássica|t2|br": 48.9, "Avelã|q4|40": 23.9, "Avelã|q4|75": 34.9, "Avelã|q4|br": 29.9, "Avelã|q6|40": 39.9, "Avelã|q6|75": 55.9, "Avelã|q6|br": 48.9, "Avelã|q10|40": 55.9, "Avelã|q10|75": 82.9, "Avelã|q10|br": 70.9, "Avelã|b4|40": 32.9, "Avelã|b4|75": 44.9, "Avelã|b4|br": 39.9, "Avelã|b6|40": 38.9, "Avelã|b6|75": 55.9, "Avelã|b6|br": 48.9, "Avelã|b10|40": 61.9, "Avelã|b10|75": 90.9, "Avelã|b10|br": 78.9, "Avelã|t1|40": 25.9, "Avelã|t1|75": 33.9, "Avelã|t1|br": 30.9, "Avelã|t2|40": 39.9, "Avelã|t2|75": 55.9, "Avelã|t2|br": 48.9, "Tropical|q4|40": 23.9, "Tropical|q4|75": 33.9, "Tropical|q4|br": 29.9, "Tropical|q6|40": 38.9, "Tropical|q6|75": 54.9, "Tropical|q6|br": 48.9, "Tropical|q10|40": 54.9, "Tropical|q10|75": 81.9, "Tropical|q10|br": 69.9, "Tropical|b4|40": 32.9, "Tropical|b4|75": 43.9, "Tropical|b4|br": 38.9, "Tropical|b6|40": 37.9, "Tropical|b6|75": 54.9, "Tropical|b6|br": 47.9, "Tropical|b10|40": 60.9, "Tropical|b10|75": 89.9, "Tropical|b10|br": 77.9, "Tropical|t1|40": 24.9, "Tropical|t1|75": 33.9, "Tropical|t1|br": 29.9, "Tropical|t2|40": 38.9, "Tropical|t2|75": 55.9, "Tropical|t2|br": 48.9, "Noir|q4|40": 24.9, "Noir|q4|75": 34.9, "Noir|q4|br": 30.9, "Noir|q6|40": 40.9, "Noir|q6|75": 56.9, "Noir|q6|br": 49.9, "Noir|q10|40": 56.9, "Noir|q10|75": 83.9, "Noir|q10|br": 72.9, "Noir|b4|40": 33.9, "Noir|b4|75": 44.9, "Noir|b4|br": 40.9, "Noir|b6|40": 39.9, "Noir|b6|75": 56.9, "Noir|b6|br": 49.9, "Noir|b10|40": 63.9, "Noir|b10|75": 92.9, "Noir|b10|br": 80.9, "Noir|t1|40": 25.9, "Noir|t1|75": 33.9, "Noir|t1|br": 30.9, "Noir|t2|40": 39.9, "Noir|t2|75": 56.9, "Noir|t2|br": 49.9, "Brasil|q4|40": 22.9, "Brasil|q4|75": 33.9, "Brasil|q4|br": 28.9, "Brasil|q6|40": 37.9, "Brasil|q6|75": 54.9, "Brasil|q6|br": 47.9, "Brasil|q10|40": 52.9, "Brasil|q10|75": 80.9, "Brasil|q10|br": 68.9, "Brasil|b4|40": 31.9, "Brasil|b4|75": 43.9, "Brasil|b4|br": 38.9, "Brasil|b6|40": 36.9, "Brasil|b6|75": 54.9, "Brasil|b6|br": 46.9, "Brasil|b10|40": 59.9, "Brasil|b10|75": 87.9, "Brasil|b10|br": 76.9, "Brasil|t1|40": 24.9, "Brasil|t1|75": 33.9, "Brasil|t1|br": 29.9, "Brasil|t2|40": 38.9, "Brasil|t2|75": 54.9, "Brasil|t2|br": 48.9, "Pistache|q4|40": 25.9, "Pistache|q4|75": 36.9, "Pistache|q4|br": 31.9, "Pistache|q6|40": 42.9, "Pistache|q6|75": 58.9, "Pistache|q6|br": 51.9, "Pistache|q10|40": 60.9, "Pistache|q10|75": 87.9, "Pistache|q10|br": 76.9, "Pistache|b4|40": 34.9, "Pistache|b4|75": 46.9, "Pistache|b4|br": 41.9, "Pistache|b6|40": 41.9, "Pistache|b6|75": 58.9, "Pistache|b6|br": 51.9, "Pistache|b10|40": 67.9, "Pistache|b10|75": 96.9, "Pistache|b10|br": 84.9, "Pistache|t1|40": 26.9, "Pistache|t1|75": 34.9, "Pistache|t1|br": 31.9, "Pistache|t2|40": 41.9, "Pistache|t2|75": 57.9, "Pistache|t2|br": 50.9, "Dourada|q4|40": 23.9, "Dourada|q4|75": 34.9, "Dourada|q4|br": 29.9, "Dourada|q6|40": 38.9, "Dourada|q6|75": 55.9, "Dourada|q6|br": 48.9, "Dourada|q10|40": 54.9, "Dourada|q10|75": 81.9, "Dourada|q10|br": 70.9, "Dourada|b4|40": 32.9, "Dourada|b4|75": 43.9, "Dourada|b4|br": 39.9, "Dourada|b6|40": 38.9, "Dourada|b6|75": 55.9, "Dourada|b6|br": 48.9, "Dourada|b10|40": 61.9, "Dourada|b10|75": 89.9, "Dourada|b10|br": 78.9, "Dourada|t1|40": 25.9, "Dourada|t1|75": 33.9, "Dourada|t1|br": 30.9, "Dourada|t2|40": 38.9, "Dourada|t2|75": 55.9, "Dourada|t2|br": 48.9, "Mediterrânea|q4|40": 24.9, "Mediterrânea|q4|75": 35.9, "Mediterrânea|q4|br": 30.9, "Mediterrânea|q6|40": 40.9, "Mediterrânea|q6|75": 56.9, "Mediterrânea|q6|br": 49.9, "Mediterrânea|q10|40": 56.9, "Mediterrânea|q10|75": 84.9, "Mediterrânea|q10|br": 72.9, "Mediterrânea|b4|40": 33.9, "Mediterrânea|b4|75": 44.9, "Mediterrânea|b4|br": 40.9, "Mediterrânea|b6|40": 39.9, "Mediterrânea|b6|75": 56.9, "Mediterrânea|b6|br": 49.9, "Mediterrânea|b10|40": 63.9, "Mediterrânea|b10|75": 92.9, "Mediterrânea|b10|br": 80.9, "Mediterrânea|t1|40": 25.9, "Mediterrânea|t1|75": 33.9, "Mediterrânea|t1|br": 30.9, "Mediterrânea|t2|40": 39.9, "Mediterrânea|t2|75": 56.9, "Mediterrânea|t2|br": 49.9, "Sortida|q4|40": 25.9, "Sortida|q4|75": 36.9, "Sortida|q4|br": 31.9, "Sortida|q6|40": 42.9, "Sortida|q6|75": 58.9, "Sortida|q6|br": 51.9, "Sortida|q10|40": 60.9, "Sortida|q10|75": 87.9, "Sortida|q10|br": 76.9, "Sortida|b4|40": 34.9, "Sortida|b4|75": 46.9, "Sortida|b4|br": 41.9, "Sortida|b6|40": 41.9, "Sortida|b6|75": 58.9, "Sortida|b6|br": 51.9, "Sortida|b10|40": 67.9, "Sortida|b10|75": 96.9, "Sortida|b10|br": 84.9, "Sortida|t2|40": 41.9, "Sortida|t2|75": 57.9, "Sortida|t2|br": 50.9}};
+    const bt = db.batch();
+    bt.set(db.doc('config/precos'), C);
+    bt.set(db.doc('config/geral'), {fixPrecos2112:true}, {merge:true});
+    await bt.commit();
+    S.calc = C; try{ localStorage.setItem('aure-calc-cfg', JSON.stringify(C)); }catch(e){}
+    await publicarCardapio(); toast('Preços novos aplicados no sistema e no site'); later();
+  }catch(e){}
+}
 let correcoesRodando = false;
 async function rodarCorrecoes(){
   if(!db || correcoesRodando) return; correcoesRodando = true;
@@ -708,7 +721,7 @@ async function rodarCorrecoes(){
     c.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; });
     i.docs.forEach(x=>{ S.ing[x.id] = {id:x.id, ...x.data()}; });
   }catch(e){ correcoesRodando = false; setTimeout(rodarCorrecoes, 15000); return; }
-  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112, ajusteEstoque2112, ajuste40, ajusteEstoque2112b, lancarMycryoAntigo]){
+  for(const f of [corrigir2112, lancar0112, lancarNotas2112, lancarDallas2112, lancarSacolas2112, ajusteEstoque2112, ajuste40, ajusteEstoque2112b, lancarMycryoAntigo, aplicarPrecos2112]){
     try{ await f(); }catch(e){}
     try{ const cs = await db.collection('compras').get({source:'server'}); cs.docs.forEach(x=>{ S.comp[x.id] = {id:x.id, ...x.data()}; }); }catch(e){}
   }
@@ -1455,12 +1468,12 @@ function editarCustos(){
     <div class="lab">EMBALAGEM POR CAIXA</div><div class="book">
       ${[4,6,10].map(q=>row('Quadradinhos · caixa '+q+est('q'+q),'pc-e-q'+q,P.emb.q[q])).join('')}
       ${[4,6,10].map(q=>row('Barrinhas · caixa '+q+est('b'+q),'pc-e-b'+q,P.emb.b[q])).join('')}
-      ${row('Barra 55 g · saquinho + etiqueta','pc-e-t1',P.emb.t[1])}${row('Barra 55 g · caixa com 2','pc-e-t2',P.emb.t[2])}</div>
-    <div class="lab">MÃO DE OBRA</div><div class="book">${row('Valor da hora','pc-mo-h',P.mo.hora,'R$')}${row('Peças por hora (forma)','pc-mo-p',P.mo.pecasHora,'un')}${row('Barra 55 g, por grama','pc-mo-g',P.mo.porGramaBarra,'R$/g')}</div>
+      ${row('Barra 115 g · caixa individual','pc-e-t1',P.emb.t[1])}${row('Barra 115 g · caixa com 2','pc-e-t2',P.emb.t[2])}</div>
+    <div class="lab">MÃO DE OBRA</div><div class="book">${row('Valor da hora','pc-mo-h',P.mo.hora,'R$')}${row('Peças por hora (forma)','pc-mo-p',P.mo.pecasHora,'un')}${row('Barra 115 g, por grama','pc-mo-g',P.mo.porGramaBarra,'R$/g')}</div>
     <div class="lab">GRAMAS POR PEÇA</div><div class="book">
       ${row('Quadradinho · chocolate','pc-f-qc',P.fmt.q.gc,'g')}${row('Quadradinho · grãos','pc-f-qg',P.fmt.q.gg,'g')}
       ${row('Barrinha · chocolate','pc-f-bc',P.fmt.b.gc,'g')}${row('Barrinha · grãos','pc-f-bg',P.fmt.b.gg,'g')}${row('Barrinha · saquinho','pc-f-bx',P.fmt.b.extra,'R$')}
-      ${row('Barra 55 g · chocolate','pc-f-tc',P.fmt.t.gc,'g')}${row('Barra 55 g · grãos','pc-f-tg',P.fmt.t.gg,'g')}</div>
+      ${row('Barra 115 g · chocolate','pc-f-tc',P.fmt.t.gc,'g')}${row('Barra 115 g · grãos','pc-f-tg',P.fmt.t.gg,'g')}</div>
     <div class="lab">MULTIPLICADOR DOS MATERIAIS</div><div class="book">${row('Materiais ×','pc-mk',P.mk)}</div>
     <button class="btn p" data-act="pt-salvar">SALVAR E RECALCULAR</button>
     <button class="addrow" data-act="pt-padrao">voltar aos valores iniciais</button>`);
@@ -1849,18 +1862,18 @@ function precosDaCalc(C){ try{
   if(t1 && !t1.cx2) t1 = Object.assign({}, t1, {emb:['Caixa Cromus tablete','Adesivo','Papel de seda'], peca:[]}); /* barra 55 g sempre na caixa individual */
   const e = {q:{},b:{},t:{}}; for(const q of [4,6,10]){ e.q[q] = boxEmb(T(q+' quadradinhos'),q) ?? d.emb.q[q]; e.b[q] = boxEmb(T(q+' barrinhas'),q) ?? d.emb.b[q]; }
   e.t[1] = boxEmb(t1,1) ?? d.emb.t[1]; e.t[2] = boxEmb(t2,2) ?? d.emb.t[2];
-  return {mk:Number(k.mk)||d.mk, choc, graos, sabores:d.sabores,
+  return {piso:C.piso||null, mk:Number(k.mk)||d.mk, choc, graos, sabores:d.sabores,
     fmt:{q:{gc:k.gChoc||d.fmt.q.gc,gg:k.gGrao||d.fmt.q.gg,extra:0},b:{gc:k.gChocB||d.fmt.b.gc,gg:k.gGraoB||d.fmt.b.gg,extra:0},t:{gc:(t1&&t1.gc)||d.fmt.t.gc,gg:(t1&&t1.gg)||d.fmt.t.gg,extra:0}},
-    emb:e, embEst:d.embEst, mo:{hora:mo.hora*mo.min/60, pecasHora:mo.pecas, porGramaBarra:((t1&&t1.mo!=null)?t1.mo:2.75)/(((t1&&t1.gc)||48)+((t1&&t1.gg)||7))}};
+    emb:e, embEst:d.embEst, mo:{hora:mo.hora*mo.min/60, pecasHora:mo.pecas, pecasHoraB:(mo.pecasB||mo.pecas), porGramaBarra:((t1&&t1.mo!=null)?t1.mo:2.75)/(((t1&&t1.gc)||48)+((t1&&t1.gg)||7))}};
 }catch(x){ return null; } }
 const PR = () => { if(S.calc){ const p = precosDaCalc(S.calc); if(p) return p; } const d = PRECO_PAD; return JSON.parse(JSON.stringify(d)); };
 const CX = { get s(){ return PR().sabores.map(x=>[x[0],x[1]]).concat([['Sortida','Um de cada sabor da casa']]); } };
 const CX_MIX = { get graos(){ return PR().graos; } };
-const CX_F = {q:'Quadradinhos',b:'Barrinhas',t:'Barra 55 g'}, CX_C = {'40':'40%','75':'75%','br':'branco'}, CX_CN = {'40':'meio amargo 40%','75':'amargo 75%','br':'branco'};
+const CX_F = {q:'Quadradinhos',b:'Barrinhas',t:'Barra 115 g'}, CX_C = {'40':'40%','75':'75%','br':'branco'}, CX_CN = {'40':'meio amargo 40%','75':'amargo 75%','br':'branco'};
 const CX_Q = {q:[4,6,10,'+'],b:[4,6,10,'+'],t:[1,2]};
 const up90 = v => { const f = Math.floor(v+1e-9); return (v <= f+0.9+1e-9) ? f+0.9 : f+1.9; };
 function pecaCusto(P,f,graos,c){ const F = P.fmt[f]; const g = graos.length ? graos.reduce((s,x)=>s+F.gg/graos.length*(Number(P.graos[x])||0),0) : 0; return (F.gc*(Number(P.choc[c])||0) + g)/1000 + (Number(F.extra)||0); }
-function moPeca(P,f){ const F = P.fmt[f]; return f==='t' ? (F.gc+F.gg)*(Number(P.mo.porGramaBarra)||0) : (Number(P.mo.hora)||0)/(Number(P.mo.pecasHora)||1); }
+function moPeca(P,f){ const F = P.fmt[f]; return f==='t' ? (F.gc+F.gg)*(Number(P.mo.porGramaBarra)||0) : (Number(P.mo.hora)||0)/(Number(f==='b' ? (P.mo.pecasHoraB||P.mo.pecasHora) : P.mo.pecasHora)||1); }
 /* composição completa do preço de uma caixa */
 function compor(o, P=PR()){
   if(o.q==='+') return null;
@@ -1870,7 +1883,9 @@ function compor(o, P=PR()){
   else { const sb = P.sabores.find(x=>x[0]===o.s); if(!sb) return null; graos = sb[2]; pc = pecaCusto(P,o.f,graos,o.c); }
   const F = P.fmt[o.f], emb = Number((P.emb[o.f]||{})[o.q])||0;
   const choc = o.q*F.gc*(Number(P.choc[o.c])||0)/1000, extra = o.q*(Number(F.extra)||0);
-  const mat = o.q*pc + emb, mo = o.q*moPeca(P,o.f), bruto = mat*P.mk + mo, preco = Math.round(up90(bruto)*100)/100;
+  const mat = o.q*pc + emb, mo = o.q*moPeca(P,o.f), bruto = mat*P.mk + mo; let preco = Math.round(up90(bruto)*100)/100;
+  /* regra da Aure (21/12): o preço nunca fica abaixo do que já era cobrado; só sobe quando o custo real pede */
+  const piso = P.piso && o.s!=='Monte o seu' ? Number(P.piso[o.s+'|'+o.f+o.q+'|'+o.c])||0 : 0; if(piso > preco) preco = piso;
   return {choc, graos:o.q*pc - choc - extra, extra, emb, mat, mo, mk:P.mk, bruto, preco, lucro:preco-mat-mo};
 }
 function cxCalc(o){ const r = compor(o); return r ? {preco:r.preco, custo:Math.round(r.mat*100)/100} : {preco:null,custo:0}; }
@@ -1879,7 +1894,7 @@ function tabelaPrecos(P=PR()){ const t = {}; const sab = P.sabores.map(x=>x[0]).
   for(const s of sab) for(const f of ['q','b','t']) for(const q of CX_Q[f]) { if(q==='+') continue; if(s==='Sortida'&&f==='t'&&q===1) continue; for(const c of ['40','75','br']){ const r = compor({f,q,s,c,mix:[]},P); if(r) t[s+'|'+f+q+'|'+c] = r.preco; } }
   return t; }
 function cxNome(o){ const n = o.q==='+' ? (o.n||12) : o.q;
-  const tam = o.f==='t' ? (n===1?'1 barra 55 g':'Caixa 2 barras 55 g') : 'Caixa '+n+' '+(o.f==='q'?'quadradinhos':'barrinhas');
+  const tam = o.f==='t' ? (n===1?'1 barra 115 g':'Caixa 2 barras 115 g') : 'Caixa '+n+' '+(o.f==='q'?'quadradinhos':'barrinhas');
   const sab = o.s==='Monte o seu' ? 'Monte o seu ('+(o.mix.join(', ')||'a combinar')+')' : o.s;
   return tam+' · '+sab+' · '+CX_C[o.c]; }
 function cxItem(o,preco){ const r = cxCalc(o); return {tipo:'cx',nome:cxNome(o),qtd:1,preco:preco!=null?preco:(r.preco||0),custo:r.custo,f:o.f,q:o.q,n:o.n||null,s:o.s,c:o.c,mix:o.mix.slice()}; }
@@ -2495,7 +2510,7 @@ async function colarPedido(el){
   try{
     if(!sample) throw {code:'not_granted'};
     const prompt = `Você lê pedidos de WhatsApp de uma chocolateria que vende caixas. Hoje é ${hoje()} (${DS[new Date().getDay()]}).
-Formatos: q = quadradinhos (caixas de 4, 6, 10 ou mais), b = barrinhas (4, 6, 10 ou mais), t = barra de 55 g (1 ou caixa com 2).
+Formatos: q = quadradinhos (caixas de 4, 6, 10 ou mais), b = barrinhas (4, 6, 10 ou mais), t = barra de 115 g (1 ou caixa com 2; também chamada de barra de 55 g nos pedidos antigos).
 Sabores: ${CX.s.map(x=>x[0]).join(', ')}, Monte o seu. Chocolates: 40 (meio amargo), 75 (amargo), br (branco).
 Mensagem:
 """${txt}"""
