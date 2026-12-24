@@ -129,6 +129,7 @@ label.l{font-weight:600;font-size:15px}
 .trio .box{padding:10px 12px}.trio .box b{font-size:21px}.trio .box small{font-size:12px}
 .box.ok{background:#F1F3E8;border-color:#DDE3C8}
 .embed .back,.embed .brand{display:none}.embed header{padding-top:6px}
+.vlist{display:flex;flex-direction:column;gap:8px}.vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 16px;border:1px solid rgba(90,16,30,.14);border-radius:18px;transition:background .2s}.vrow.on{background:rgba(90,16,30,.06);border-color:rgba(90,16,30,.35)}.vrow span{font-size:15px}.vrow .vb{display:flex;align-items:center;gap:6px}.vrow .vb button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(90,16,30,.3);background:#fff;font-size:19px;line-height:1;color:inherit}.vrow .vb button:disabled{opacity:.3}.vrow .vb b{min-width:24px;text-align:center}
 </style>
 <script src="/config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -161,6 +162,10 @@ label.l{font-weight:600;font-size:15px}
     <div class="step"><i>2</i><div><h2 id="c2">Qual sabor?</h2><small id="k-desc">Escolha um sabor da casa</small></div></div>
     <div class="chips-label">Chocolate</div><div class="chips" id="k-base"></div>
     <div class="chips-label" style="margin-top:12px">Sabor</div><div class="chips" id="k-presets"></div>
+    <div id="varios" hidden>
+      <div class="note" style="margin-bottom:12px">Diga quantos chocolates de cada sabor vão na caixa. O preço é a média dos sabores, igual ao site.</div>
+      <div class="chips-label" id="v-cnt" style="margin-bottom:10px">Sabores</div><div class="vlist" id="v-list"></div>
+    </div>
     <div id="monte" hidden>
       <div class="note" style="margin-bottom:12px">Escolha quantos grãos quiser. Cada grão vai em todas as peças.</div>
       <div class="chips-label">Grãos</div><div class="chips" id="k-graos"></div>
@@ -479,7 +484,7 @@ const grs = () => CFG.ings.filter(i=>i.cat==='castanha'||i.cat==='fruta');
 const near90 = (v,c) => { const f = Math.floor(v+1e-9); let best = (v <= f+0.9+1e-9) ? f+0.9 : f+1.9; while(best < c*3-0.01) best += 1; return Math.round(best*100)/100; };
 const tamOf = () => { const k = KN(); const ts = k.tam||CFG_PAD.kit.tam; return ts[Math.min(K.t||0,ts.length-1)]; };
 function pecaDe(base,graos,barra,T){ const k = KN(); const gc = (T&&T.gc) || (barra ? (k.gChocB||16.5) : k.gChoc), gg = (T&&T.gg) || (barra ? (k.gGraoB||4) : k.gGrao); const gs = graos.length ? graos : []; return { c:(gc*priceOf(base) + (gs.length ? gs.reduce((x,g)=>x+(gg/gs.length)*priceOf(g),0) : 0))/1000 }; }
-function kitCalc(){
+function kitCalc1(){
   if(!(KN().base||{})[K.base]) K.base = Object.keys(KN().base)[0];
   const k = KN(), T = tamOf(), n = T.livre ? Math.max(11, Math.round(K.q||12)) : T.q, barra = /barr/i.test(T.n);
   let pc;
@@ -497,14 +502,35 @@ function kitCalc(){
   const piso = (CFG.piso && K.nome && fq && cc && !T.livre) ? Number(CFG.piso[K.nome+'|'+fq+T.q+'|'+cc])||0 : 0; if(piso > preco) preco = piso;
   return {custo,preco,k,T,moKit,n};
 }
-function descKit(){ if(K.nome==='Sortida') return 'Sortida: um de cada sabor da casa, '+K.base.replace('Chocolate ','').toLowerCase(); if(!K.nome) return 'Monte o seu: '+K.base.replace('Chocolate ','').toLowerCase()+(K.graos.length?' com '+K.graos.map(g=>g.toLowerCase()).join(', '):''); const v = KITS[K.nome]; return K.nome+': '+K.base.replace('Chocolate ','').toLowerCase()+' com '+v.g.map(g=>g.toLowerCase()).join(', '); }
+
+function up90(v){ const f = Math.floor(v+1e-9); return (v <= f+0.9+1e-9) ? f+0.9 : f+1.9; }
+function nCaixa(){ const T = tamOf(); return T.livre ? Math.max(11, Math.round(K.q||12)) : T.q; }
+function somaV(){ return Object.values(K.sq||{}).reduce((s,x)=>s+(x||0),0); }
+/* vários sabores: média dos preços de cada sabor, pesada pela quantidade, arredondada para o próximo ,90 (mesma conta do site) */
+function kitCalc(){
+  if(K.nome!=='__varios') return kitCalc1();
+  const n = nCaixa(), tot = somaV(), bk = JSON.parse(JSON.stringify(K));
+  let preco = 0, custo = 0, moKit = 0, k, T;
+  if(tot===n && n>0){
+    for(const [s,q] of Object.entries(bk.sq||{})){ if(!q || !KITS[s]) continue;
+      K = Object.assign({}, bk, {nome:s, graos:KITS[s].g.filter(g=>CFG.ings.some(i=>i.n===g))});
+      const r = kitCalc1(); preco += r.preco*q/n; custo += r.custo*q/n; moKit = r.moKit; k = r.k; T = r.T; }
+    preco = up90(preco-0.0001);
+  }
+  K = bk; if(!T){ const r = kitCalc1(); k = r.k; T = r.T; moKit = r.moKit; }
+  return {custo,preco,k,T,moKit,n,falta:n-tot};
+}
+function descKit(){ if(K.nome==='__varios'){ const l = Object.entries(K.sq||{}).filter(([s,q])=>q>0).map(([s,q])=>q+' '+s); return (l.length?l.join(', '):'vários sabores')+', '+K.base.replace('Chocolate ','').toLowerCase(); }  if(K.nome==='Sortida') return 'Sortida: um de cada sabor da casa, '+K.base.replace('Chocolate ','').toLowerCase(); if(!K.nome) return 'Monte o seu: '+K.base.replace('Chocolate ','').toLowerCase()+(K.graos.length?' com '+K.graos.map(g=>g.toLowerCase()).join(', '):''); const v = KITS[K.nome]; return K.nome+': '+K.base.replace('Chocolate ','').toLowerCase()+' com '+v.g.map(g=>g.toLowerCase()).join(', '); }
 function kitUI(){
   const k = KN(), ts = k.tam||CFG_PAD.kit.tam;
   const tb = (filt,id) => { $(id).innerHTML = ts.map((t,i)=>[t,i]).filter(([t])=>filt(t)).map(([t,i])=>`<button class="chip big ${(K.t||0)===i?'on':''}" data-act="k-t" data-i="${i}">${t.lab||(t.livre?'+10':t.q)}</button>`).join(''); };
   tb(t=>!/barr/i.test(t.n),'#t-q'); tb(t=>/barrinh/i.test(t.n),'#t-b'); tb(t=>/55 g/i.test(t.n),'#t-t');
   const T0 = tamOf(); $('#t-livre').hidden = !T0.livre; $('#k-q').value = Math.max(11, Math.round(K.q||12));
-  $('#k-presets').innerHTML = [...Object.keys(KITS),'Sortida'].map(n=>`<button class="chip solid ${K.nome===n?'on':''}" data-act="k-kit" data-k="${esc(n)}">${esc(n)}</button>`).join('') + `<button class="chip solid ${!K.nome?'on':''}" data-act="k-kit" data-k="">✎ Monte o seu</button>`;
+  $('#k-presets').innerHTML = [...Object.keys(KITS),'Sortida'].map(n=>`<button class="chip solid ${K.nome===n?'on':''}" data-act="k-kit" data-k="${esc(n)}">${esc(n)}</button>`).join('') + `<button class="chip solid ${K.nome==='__varios'?'on':''}" data-act="k-kit" data-k="__varios">✦ Vários sabores</button><button class="chip solid ${!K.nome?'on':''}" data-act="k-kit" data-k="">✎ Monte o seu</button>`;
   $('#monte').hidden = !!K.nome;
+  $('#varios').hidden = K.nome!=='__varios';
+  if(K.nome==='__varios'){ const n = nCaixa(), tot = somaV(); $('#v-cnt').textContent = `Sabores · ${tot} de ${n}`;
+    $('#v-list').innerHTML = Object.keys(KITS).map(s=>{ const q = (K.sq||{})[s]||0; return `<div class="vrow ${q?'on':''}"><span>${esc(s)}</span><div class="vb"><button data-act="k-sq" data-n="${esc(s)}" data-d="-1" ${q?'':'disabled'} aria-label="Menos ${esc(s)}">−</button><b>${q}</b><button data-act="k-sq" data-n="${esc(s)}" data-d="1" ${tot>=n?'disabled':''} aria-label="Mais ${esc(s)}">+</button></div></div>`; }).join(''); }
   $('#k-base').innerHTML = Object.keys(k.base).map(n=>`<button class="chip ${K.base===n?'on':''}" data-act="k-base" data-n="${esc(n)}">${esc(n.replace('Chocolate ',''))}</button>`).join('');
   $('#k-graos').innerHTML = grs().filter(g=>g.p>0).map(g=>{ const on = K.graos.includes(g.n); return `<button class="chip ${on?'on':''}" data-act="k-grao" data-n="${esc(g.n)}">${on?'✓':'+'} ${esc(g.n)}</button>`; }).join('');
   kitTot();
@@ -517,10 +543,12 @@ function kitTot(){
   $('#k-preco').textContent = brl(preco);
   $('#k-custo').textContent = brl(custo); $('#k-mov').textContent = brl(moKit); $('#k-lucro').textContent = brl(preco-custo-moKit);
   const al = $('#k-alerta'); const x = custo>0 ? preco/custo : 0;
-  if(!K.nome && !K.graos.length){ al.hidden = false; al.innerHTML = 'Toque nos grãos que o cliente quer.'; }
+  const kc = kitCalc();
+  if(K.nome==='__varios' && kc.falta!==0){ al.hidden = false; al.innerHTML = kc.falta>0 ? `Faltam ${kc.falta} chocolate${kc.falta>1?'s':''} para fechar a caixa.` : 'Tem chocolate a mais na caixa.'; $('#k-preco').textContent = '—'; $('#k-custo').textContent = '—'; $('#k-lucro').textContent = '—'; }
+  else if(!K.nome && !K.graos.length){ al.hidden = false; al.innerHTML = 'Toque nos grãos que o cliente quer.'; }
   else if(x && x<3){ al.hidden = false; al.innerHTML = `Atenção: está saindo só ${fmt(x,1)} vezes o gasto com material.`; }
   else al.hidden = true;
-  if(MODO==='caixa'){ $('#b-preco').textContent = brl(preco); $('#b-lab').textContent = 'Cobre do cliente'; $('#b-dir').innerHTML = `${esc(tn)}<b>${esc(K.nome||'Monte o seu')}</b>Seu trabalho + marca: <strong>${brl(preco-custo)}</strong>`; }
+  if(MODO==='caixa'){ $('#b-preco').textContent = brl(preco); $('#b-lab').textContent = 'Cobre do cliente'; $('#b-dir').innerHTML = `${esc(tn)}<b>${esc(K.nome==='__varios'?'Vários sabores':(K.nome||'Monte o seu'))}</b>Seu trabalho + marca: <strong>${brl(preco-custo)}</strong>`; }
   try{ localStorage.setItem('aure-kit',JSON.stringify(K)); }catch(e){}
 }
 function tabelaCliente(){
@@ -536,6 +564,8 @@ document.addEventListener('click',async e=>{
   if(d.act==='modo'){ setModo(d.m); window.scrollTo(0,0); }
   if(d.act==='kq'){ K.q = Math.max(11,(K.q||12)+(+d.d)); kitUI(); }
   if(d.act==='k-msg'){ const {preco,T,n} = kitCalc(); const t = `Caixa com ${T.livre ? n+' '+T.n.replace(/ \(.*\)/,'') : T.n}, ${descKit()}: ${brl(preco)} 🤎\nPra confirmar, é só fazer o Pix de 50% (${brl(preco/2)}).`; try{ await navigator.clipboard.writeText(t); toast('Mensagem copiada'); }catch(err){ prompt('Copie a mensagem:',t); } }
+  if(d.act==='k-sq'){ K.sq = K.sq||{}; const n = nCaixa(), cur = K.sq[d.n]||0, nv = Math.max(0, cur + (+d.d)); if(+d.d>0 && somaV()>=n){ return; } K.sq[d.n] = nv; kitUI(); }
+  if(d.act==='k-kit' && d.k==='__varios'){ K.nome = '__varios'; K.sq = K.sq||{}; kitUI(); return; }
   if(d.act==='k-kit'){ K.nome = d.k; if(d.k && KITS[d.k]){ K.graos = KITS[d.k].g.filter(g=>CFG.ings.some(i=>i.n===g)); } kitUI(); }
   if(d.act==='k-base'){ K.base = d.n; kitUI(); }
   if(d.act==='k-grao'){ K.nome = ''; K.graos = K.graos.includes(d.n) ? K.graos.filter(g=>g!==d.n) : [...K.graos,d.n]; kitUI(); }
