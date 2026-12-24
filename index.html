@@ -394,7 +394,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
 </header>
 <nav class="menu" id="menu" aria-label="Seções do site">
     <button class="fechar" id="fechar" aria-label="Fechar menu">×</button><span class="rot">MENU</span>
-    <a href="#sobre">Propósito</a><a href="#chocolates">Chocolates</a><a href="#presentes">Presentes</a><a href="#natal" data-natal>Natal</a><a href="#encomendar">Como pedir</a><a href="#sabores">Sabores</a><a href="#monte">Monte sua caixa</a><a href="#cuidados">Cuidados</a>
+    <a href="#sobre">Propósito</a><a href="#chocolates">Chocolates</a><a href="#presentes">Presentes</a><a href="#encomendar">Como pedir</a><a href="#sabores">Sabores</a><a href="#monte">Monte sua caixa</a><a href="#cuidados">Cuidados</a>
     <div class="contato">
       <span class="rot">FALE CONOSCO</span>
       <a class="zap-menu" id="zap-menu" href="https://wa.me/5527981462361?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20uma%20d%C3%BAvida%20sobre%20a%20Aure." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp <b id="zap-num">(27) 98146-2361</b></span></a>
@@ -438,14 +438,6 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   </div>
   <div class="ver-prontas"><button type="button" class="pr-bt" data-abre="pres">Ver caixas prontas para presente →</button></div>
 </section>
-<!-- EDIÇÃO DE NATAL: sazonal. Para retirar depois do Natal, apague esta seção inteira. -->
-<section class="pres natal" id="natal" aria-label="Edição de Natal">
-  <div class="gal-cab"><span class="rotulo">Edição limitada</span><h2 class="serif">Edição<br><em>de Natal.</em></h2><p class="natal-p">Uma caixa especial para as festas de fim de ano, disponível por tempo limitado.</p></div>
-  <div class="pres-g um">
-    <figure class="p2"><img src="ref-caixa.jpg" alt="Caixa edição de Natal com barrinhas" style="object-position:55% 60%"><figcaption>Edição de Natal</figcaption></figure>
-  </div>
-  <div class="ver-prontas"><button type="button" class="pr-bt" data-abre="natal">Ver caixas da Edição de Natal →</button></div>
-</section>
 
 <section class="c4" aria-label="A caixa">
   <div class="halo"></div>
@@ -475,7 +467,7 @@ body:not(.passou) .zap{opacity:0;transform:translateY(24px);pointer-events:none}
   <div class="cab"><span class="rotulo">Monte sua caixa</span><h2 class="serif">O preço aparece<br><em>na hora.</em></h2><ol class="guia"><li><b>1</b><span>Toque nas opções para escolher formato, quantidade, chocolate e sabor.</span></li><li><b>2</b><span>Quer mais de um tipo, como barras e quadradinhos? Toque em <em>Adicionar à sacola</em> e monte o próximo.</span></li><li><b>3</b><span>Quando terminar, todos os itens seguem juntos em um único pedido.</span></li></ol></div>
   <div class="monte">
     <div>
-      <div class="modo vitrine" role="tablist" aria-label="Como você quer escolher"><button type="button" class="on" data-vitrine="monte">Monte a sua</button><button type="button" data-vitrine="pres">Presente</button><button type="button" data-vitrine="natal">Edição de Natal</button></div>
+      <div class="modo vitrine" role="tablist" aria-label="Como você quer escolher"><button type="button" class="on" data-vitrine="monte">Monte a sua</button><button type="button" data-vitrine="pres">Presente</button></div>
       <div class="prontas modo-lista" id="modo-lista" hidden style="display:none"></div>
       <div class="grupo"><span class="rotulo">1 · Formato</span><div class="opcoes" id="g-fmt"><button class="op" data-f="q">Quadradinhos<small>≈ 17 g cada</small></button><button class="op" data-f="b">Barrinhas<small>≈ 20 g cada</small></button><button class="op" data-f="t">Barra 115 g<small>Tablete inteiro, em caixa presente</small></button></div></div>
       <div class="grupo"><span class="rotulo">2 · Quantidade</span><div class="opcoes" id="g-q"><button class="op num" data-q="4">4</button><button class="op num" data-q="6">6</button><button class="op num" data-q="10">10</button><button class="op num" data-q="+">+10</button></div>
@@ -714,17 +706,11 @@ void main(){
     if (mudou){ var lim = totQ(); while (somaSq()>lim){ var ks = Object.keys(st.sq).filter(function(k){ return st.sq[k]>0; }); st.sq[ks[ks.length-1]]--; } ADD = false; render(true); }
   });
 
-  /* ===== caixas prontas (presentes e Natal) ===== */
+  /* ===== caixas prontas (presentes) ===== */
   var PRONTAS = [
     {g:'pres', fmt:'Quadradinhos', nome:'Sortida Aure', desc:'6 quadradinhos sortidos com os sabores da casa, em chocolate meio amargo 40%.', st:{f:'q',q:6,c:'40',s:'Sortida'}},
     {g:'pres', fmt:'Barrinhas', nome:'Duo Clássico', desc:'4 barrinhas: 2 Clássica e 2 Brasil, em chocolate meio amargo 40%.', st:{f:'b',q:4,c:'40',s:'Do seu jeito',sq:{'Clássica':2,'Brasil':2}}},
     {g:'pres', fmt:'Barra 115 g', nome:'Par de Barras', desc:'Caixa com 2 barras de 115 g: Clássica e Pistache, em chocolate meio amargo 40%.', st:{f:'t',q:2,c:'40',s:'Meio a meio',s2:['Clássica','Pistache']}},
-    {g:'natal', fmt:'Quadradinhos', nome:'Noite de Natal', desc:'10 quadradinhos sortidos, metade em meio amargo 40% e metade em chocolate branco.', st:{f:'q',q:10,c:'mx',c2:['40','br'],s:'Sortida'}},
-    {g:'natal', fmt:'Quadradinhos', nome:'Estrela Dourada', desc:'6 quadradinhos: 3 Dourada e 3 Mediterrânea, em chocolate meio amargo 40%.', st:{f:'q',q:6,c:'40',s:'Do seu jeito',sq:{'Dourada':3,'Mediterrânea':3}}},
-    {g:'natal', fmt:'Barrinhas', nome:'Ceia Sortida', desc:'6 barrinhas sortidas com os sabores da casa, em chocolate meio amargo 40%.', st:{f:'b',q:6,c:'40',s:'Sortida'}},
-    {g:'natal', fmt:'Barrinhas', nome:'Noir de Natal', desc:'4 barrinhas: metade Noir e metade Pistache, em chocolate amargo 75%.', st:{f:'b',q:4,c:'75',s:'Meio a meio',s2:['Noir','Pistache']}},
-    {g:'natal', fmt:'Barra 115 g', nome:'Duo das Festas', desc:'Caixa com 2 barras de 115 g: Mediterrânea em meio amargo 40% e Dourada em chocolate branco.', st:{f:'t',q:2,c:'mx',c2:['40','br'],s:'Meio a meio',s2:['Mediterrânea','Dourada']}},
-    {g:'natal', fmt:'Barra 115 g', nome:'Lembrança de Natal', desc:'1 barra de 115 g sabor Avelã, em chocolate meio amargo 40%, em caixa presente individual.', st:{f:'t',q:1,c:'40',s:'Do seu jeito',sq:{'Avelã':1}}}
   ];
   function aplica(p){ st.f=p.f; st.q=p.q; st.c=p.c; st.s=p.s; st.c2=(p.c2||['40','br']).slice(); st.s2=(p.s2||[]).slice(); st.sq=JSON.parse(JSON.stringify(p.sq||{})); st.mix=[]; }
   function precoDe(p){ var bk = JSON.parse(JSON.stringify(st)); aplica(p); var v = preco(); for (var k in bk) st[k]=bk[k]; return v; }
