@@ -73,7 +73,7 @@
   .wz-sab.on{border-color:var(--ouro);background:linear-gradient(160deg,rgba(233,197,154,.14),rgba(233,197,154,.03))}
   .wz-ft{position:relative;flex:none;width:124px;height:124px;border-radius:17px;padding:5px;background:linear-gradient(160deg,#F6DCB4,#C9935A 55%,#9c6a3a);box-shadow:0 12px 26px rgba(0,0,0,.45)}
   .wz-ft::before{content:'';position:absolute;inset:5px;border-radius:12px;background:radial-gradient(circle at 30% 25%,#6e1626,#3a0812 60%,#24050b)}
-  .wz-ft img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;padding:0}
+  .wz-ft img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:cover;border-radius:12px;padding:0}
   .wz-ft:has(img) .gr{display:none}
   .wz-ft .leg{position:absolute;right:8px;bottom:7px;font:400 11px Jost;letter-spacing:.08em;color:#FBEFE3;background:rgba(26,4,8,.6);border-radius:999px;padding:3px 9px}
   .wz-ft img+.leg{display:inline-block}.wz-ft .leg{display:none}
@@ -207,10 +207,17 @@
   function ings(desc){ return String(desc||'').split(/,\s*|\s+e\s+/).map(function(x){ return x.trim(); }).filter(Boolean); }
   function slug(x){ return x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'); }
   /* foto real de cada sabor: basta enviar o arquivo sabor-<nome>.jpg (ex.: sabor-classica.jpg) */
+  /* foto por formato: -q quadradinho, -t barra, -m barrinha. Sabor sem foto no formato fica sem imagem. */
+  var FOTOS = {q:['classica','avela','tropical','noir','pistache','dourada'], t:['classica','avela']};
+  function fotoSrc(nome){
+    var s = slug(nome);
+    if (st.f==='q' || st.f==='t') return FOTOS[st.f].indexOf(s) >= 0 ? 'sabor-'+s+'-'+st.f+'.jpg' : null;
+    return 'sabor-'+s+'-m.jpg';
+  }
   function foto(nome, desc){
-    var gs = ings(desc);
+    var gs = ings(desc), src = fotoSrc(nome);
     return '<span class="wz-ft"><span class="gr">'+gs.map(function(g){ return '<i style="background:'+(COR[g.toLowerCase()]||'#C9935A')+'"></i>'; }).join('')+'</span>'
-      + '<img src="sabor-'+slug(nome)+'.png" alt="Chocolate sabor '+esc(nome)+'" loading="lazy" onerror="this.remove()"></span>';
+      + (src ? '<img src="'+src+'" alt="Chocolate sabor '+esc(nome)+'" loading="lazy" onerror="this.remove()">' : '') + '</span>';
   }
   function listaIngs(desc){ return '<span class="wz-ings">'+ings(desc).map(function(g){ return '<span><i style="background:'+(COR[g.toLowerCase()]||'#C9935A')+'"></i>'+esc(g.charAt(0).toUpperCase()+g.slice(1))+'</span>'; }).join('')+'</span>'; }
   function minPreco(f, q){ var m = 1e9; Object.keys(D.p).forEach(function(k){ var p = k.split('|'); if (p[1]===f+q && D.p[k] < m) m = D.p[k]; }); return m < 1e9 ? m : null; }
@@ -286,11 +293,11 @@
     var tq = totQ(), sm = E.somaSq(), falta = tq - sm;
     var h = '<p class="wz-k">Os sabores</p><h1 class="wz-h">'+(tq===1?'Qual <em>sabor?</em>':'Escolha os <em>sabores</em>')+'</h1>';
     if (tq===1){
-      h += '<p class="wz-p">Toque no sabor da sua barra. As fotos mostram a barrinha de cada sabor.</p><div class="wz-g">';
+      h += '<p class="wz-p">Toque no sabor da sua barra. As fotos mostram cada sabor.</p><div class="wz-g">';
       SAB.forEach(function(s){ h += '<button type="button" class="wz-sab'+((st.sq[s[0]]||0)>0?' on':'')+'" data-wa="sq1" data-wv="'+esc(s[0])+'">'+foto(s[0], s[1])+'<span class="lin"><span class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+(naSacola(s[0])?'<span class="wz-tem lt">Na sacola: '+naSacola(s[0])+'</span>':'')+'</span></span></button>'; });
       return h + '</div>';
     }
-    h += '<p class="wz-p">Use o <b>+</b> para colocar sabores na sua caixa de '+tq+'. As fotos mostram a barrinha de cada sabor.</p>';
+    h += '<p class="wz-p">Use o <b>+</b> para colocar sabores na sua caixa de '+tq+'. As fotos mostram cada sabor.</p>';
     h += '<div class="wz-cnt">'+sm+' de '+tq+' escolhidos<span class="'+(falta?'':'ok')+'">'+(falta ? 'Faltam '+falta : 'Pronto ✓')+'</span></div><div class="wz-g">';
     SAB.forEach(function(s){ var n = st.sq[s[0]]||0;
       h += '<div class="wz-sab'+(n?' on':'')+'">'+foto(s[0], s[1])+'<div class="lin"><div class="n"><b>'+esc(s[0])+'</b>'+listaIngs(s[1])+(naSacola(s[0])?'<span class="wz-tem lt">Na sacola: '+naSacola(s[0])+'</span>':'')+'</div><div class="ctl"><button type="button" data-wa="sqd" data-wv="-1" data-wk="'+esc(s[0])+'" '+(n?'':'disabled')+' aria-label="Menos '+esc(s[0])+'">−</button><b>'+n+'</b><button type="button" class="mais" data-wa="sqd" data-wv="1" data-wk="'+esc(s[0])+'" '+(falta?'':'disabled')+' aria-label="Mais '+esc(s[0])+'">+</button></div></div></div>'; });
