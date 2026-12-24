@@ -207,12 +207,17 @@
   function ings(desc){ return String(desc||'').split(/,\s*|\s+e\s+/).map(function(x){ return x.trim(); }).filter(Boolean); }
   function slug(x){ return x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'); }
   /* foto real de cada sabor: basta enviar o arquivo sabor-<nome>.jpg (ex.: sabor-classica.jpg) */
-  /* foto por formato: -q quadradinho, -t barra, -m barrinha (se faltar a do formato, mostra a da barrinha) */
-  function sufixoFoto(){ return st.f==='q' ? '-q' : st.f==='t' ? '-t' : '-m'; }
+  /* foto por formato: -q quadradinho, -t barra, -m barrinha. Sabor sem foto no formato fica sem imagem. */
+  var FOTOS = {q:['classica','avela','tropical','noir','pistache','dourada'], t:['classica','avela']};
+  function fotoSrc(nome){
+    var s = slug(nome);
+    if (st.f==='q' || st.f==='t') return FOTOS[st.f].indexOf(s) >= 0 ? 'sabor-'+s+'-'+st.f+'.jpg' : null;
+    return 'sabor-'+s+'-m.jpg';
+  }
   function foto(nome, desc){
-    var gs = ings(desc);
+    var gs = ings(desc), src = fotoSrc(nome);
     return '<span class="wz-ft"><span class="gr">'+gs.map(function(g){ return '<i style="background:'+(COR[g.toLowerCase()]||'#C9935A')+'"></i>'; }).join('')+'</span>'
-      + '<img src="sabor-'+slug(nome)+sufixoFoto()+'.jpg" alt="Chocolate sabor '+esc(nome)+'" loading="lazy" onerror="if(this.src.indexOf(\'-m.jpg\')<0){this.src=\'sabor-'+slug(nome)+'-m.jpg\';}else{this.remove();}"></span>';
+      + (src ? '<img src="'+src+'" alt="Chocolate sabor '+esc(nome)+'" loading="lazy" onerror="this.remove()">' : '') + '</span>';
   }
   function listaIngs(desc){ return '<span class="wz-ings">'+ings(desc).map(function(g){ return '<span><i style="background:'+(COR[g.toLowerCase()]||'#C9935A')+'"></i>'+esc(g.charAt(0).toUpperCase()+g.slice(1))+'</span>'; }).join('')+'</span>'; }
   function minPreco(f, q){ var m = 1e9; Object.keys(D.p).forEach(function(k){ var p = k.split('|'); if (p[1]===f+q && D.p[k] < m) m = D.p[k]; }); return m < 1e9 ? m : null; }
