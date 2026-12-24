@@ -1008,6 +1008,14 @@ document.getElementById('rolar').addEventListener('click', function(e){ e.preven
     var pascoa = function(Y){ var a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1; return new Date(Y,mes-1,dia,12); };
     var MOVEIS = function(Y){ var e = pascoa(Y), o = {}, add = function(n,t){ var d = new Date(e); d.setDate(d.getDate()+n); o[iso(d)] = t; };
       add(-48,'Carnaval'); add(-47,'Carnaval'); add(-46,'Quarta-feira de Cinzas'); add(-2,'Sexta-feira Santa'); add(0,'Páscoa'); add(8,'Nossa Senhora da Penha (feriado estadual)'); add(60,'Corpus Christi'); return o; };
+    /* feriados nacionais: o site não recebe encomendas no dia */
+    var NAC = {'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência do Brasil','10-12':'Nossa Senhora Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Dia da Consciência Negra','12-25':'Natal'};
+    var nacional = function(v){ if (NAC[v.slice(5)]) return NAC[v.slice(5)]; var e = pascoa(+v.slice(0,4)); e.setDate(e.getDate()-2); return iso(e)===v ? 'Sexta-feira Santa' : ''; };
+    var hojeISO = function(){ var q = /[?&]simular=(\d{4}-\d{2}-\d{2})/.exec(location.search); if (q && /git-|localhost|127\.0\.0\.1/.test(location.hostname)) return q[1]; return iso(new Date()); };
+    var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'], SEM = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+    window.AURE_FECHADO_HOJE = function(){ var v = hojeISO(), n = nacional(v); if (!n) return null;
+      var d = new Date(v+'T12:00:00'); do { d.setDate(d.getDate()+1); } while (nacional(iso(d)));
+      return {nome:n, volta:(d.getDay()===0||d.getDay()===6?'no ':'na ')+SEM[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()]}; };
     window.AURE_FECHADO = function(v){ if (!v) return ''; var d = new Date(v+'T12:00:00'); if (isNaN(d)) return 'data inválida';
       if (d.getDay()===0) return 'domingo'; return FIXOS[v.slice(5)] || MOVEIS(d.getFullYear())[v] || ''; };
     /* horário comercial: segunda a sexta 8h–18h, sábado 8h–12h */
@@ -1041,6 +1049,7 @@ document.getElementById('rolar').addEventListener('click', function(e){ e.preven
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('#pedir'); if (!a) return;
     e.preventDefault(); if (a.dataset.enviando) return;
+    var fh0 = window.AURE_FECHADO_HOJE && window.AURE_FECHADO_HOJE(); if (fh0){ alert('Hoje ('+fh0.nome+') estamos fechados e não recebemos encomendas. Voltamos a receber pedidos '+fh0.volta+'.'); return; }
     var ruim = window.AURE_REGRAS();
     if (ruim) { ruim.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(function(){ ruim.focus(); }, 400); return; }
     var tf = document.getElementById('f-tel');
@@ -1221,5 +1230,10 @@ document.getElementById('rolar').addEventListener('click', function(e){ e.preven
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
 })();
 </script>
-<script src="pedido-facil.js?v=13"></script>
+<script src="pedido-facil.js?v=14"></script>
+<script>(function(){ var f = window.AURE_FECHADO_HOJE && window.AURE_FECHADO_HOJE(); if (!f) return;
+  var b = document.createElement('div'); b.className = 'aure-fechado';
+  b.innerHTML = '<b>Hoje estamos fechados</b> · '+f.nome+'. Voltamos a receber encomendas '+f.volta+'.';
+  b.style.cssText = 'position:fixed;left:12px;right:12px;top:72px;z-index:9999;margin:0 auto;max-width:520px;padding:11px 18px;border-radius:18px;background:rgba(58,10,16,.94);color:#F6EADD;font:400 13.5px/1.4 Jost,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);border:1px solid rgba(233,197,154,.45)';
+  document.body.appendChild(b); var st = document.createElement('style'); st.textContent = '.wz-on .aure-fechado{display:none}'; document.head.appendChild(st); })();</script>
 </body></html>

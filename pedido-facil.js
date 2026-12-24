@@ -228,13 +228,14 @@
   /* ---------- navegação ---------- */
   var W = {p:'fmt', hist:[], grupo:null};
   var FLUXO = ['fmt','qtd','choc','sab','rev','sac','dados','data','pres','pag'];
-  var NOMES = {fmt:'O que você quer', prontas:'Caixas prontas', qtd:'Quantidade', choc:'Chocolate', choc2:'Chocolate', sab:'Sabor', sq:'Sabores', gr:'Grãos', rev:'Confira', sac:'Sua sacola', dados:'Seus dados', data:'Retirada', pres:'Presente', pag:'Pagamento'};
-  var POS = {fmt:0, prontas:0, qtd:1, choc:2, choc2:2, sab:3, sq:3, gr:3, rev:4, sac:5, dados:6, data:7, pres:8, pag:9};
+  var NOMES = {fechado:'Fechado hoje', fmt:'O que você quer', prontas:'Caixas prontas', qtd:'Quantidade', choc:'Chocolate', choc2:'Chocolate', sab:'Sabor', sq:'Sabores', gr:'Grãos', rev:'Confira', sac:'Sua sacola', dados:'Seus dados', data:'Retirada', pres:'Presente', pag:'Pagamento'};
+  var POS = {fechado:0, fmt:0, prontas:0, qtd:1, choc:2, choc2:2, sab:3, sq:3, gr:3, rev:4, sac:5, dados:6, data:7, pres:8, pag:9};
   function ir(p){ W.hist.push(W.p); W.p = p; desenha(true); }
   function voltar(){ if (!W.hist.length) return fechar(); W.p = W.hist.pop(); desenha(true); }
   function abrir(p, limpa){
     if (limpa !== false){ W.hist = []; }
     W.p = p || (E.SAC.length && E.getADD() ? 'sac' : 'fmt');
+    if (window.AURE_FECHADO_HOJE && window.AURE_FECHADO_HOJE()){ W.hist = []; W.p = 'fechado'; }
     wz.classList.add('on'); document.documentElement.classList.add('wz-on'); document.body.classList.add('wz-on');
     if (window.__lenis) window.__lenis.stop();
     desenha(true);
@@ -372,6 +373,8 @@
     h += '<div style="margin-top:22px"><button type="button" class="wz-bt sec" data-wa="nova">+ Continuar comprando</button></div>';
     return h;
   };
+  T.fechado = function(){ var f = window.AURE_FECHADO_HOJE();
+    return '<p class="wz-k">'+esc(f.nome)+'</p><h1 class="wz-h">Hoje estamos <em>fechados.</em></h1><p class="wz-p">Em feriados nacionais não recebemos encomendas. Voltamos a receber pedidos '+esc(f.volta)+'. Obrigada pela compreensão e boas festas!</p>'; };
   T.dados = function(){ return '<p class="wz-k">Seus dados</p><h1 class="wz-h">Quem está <em>pedindo?</em></h1><p class="wz-p">Usamos seu WhatsApp só para falar sobre este pedido. Atendemos somente a Grande Vitória (ES).</p><div id="wz-a1"></div><div id="wz-a2"></div><div id="wz-a7"></div><div id="wz-a8"></div>'; };
   function dias(){
     var r = [], d = new Date(window.AURE_DMIN+'T12:00:00');
@@ -405,6 +408,7 @@
     var montando = ['qtd','choc','choc2','sab','sq','gr'].indexOf(p) > -1;
     if (montando){ var v = E.preco(); h += '<div class="px"><span>'+esc(descTam())+'</span><b>'+(v?brl(v):(E.incompleto()?'—':'A confirmar'))+'</b></div>'; }
     var pode = true, txt = 'Continuar', ac = 'prox';
+    if (p==='fechado') return fin.innerHTML = '', fin.parentNode.style.display = 'none';
     if (p==='fmt' || p==='prontas' || p==='choc' || p==='sab' || p==='pag') return fin.innerHTML = h, fin.parentNode.style.display = h ? '' : 'none';
     if (p==='qtd'){ if (st.q!=='+') return fin.innerHTML = h, fin.parentNode.style.display = ''; }
     if (p==='choc2') pode = st.c2.length===2;
@@ -428,8 +432,8 @@
     inn.innerHTML = (T[p] || T.fmt)();
     poe('wz-a1','nome'); poe('wz-a2','tel'); poe('wz-a3','hora'); poe('wz-a4','cart'); poe('wz-a5','pag'); poe('wz-a6','pedir'); poe('wz-a7','cid'); poe('wz-a8','cidav');
     if (p==='pres' && EMP.cart) EMP.cart.el.style.display = '';
-    $('#wz-etapa').textContent = 'Passo '+(POS[p]+1)+' de 10 · '+NOMES[p];
-    $('#wz-prog').style.width = ((POS[p]+1)/10*100)+'%';
+    $('#wz-etapa').textContent = p==='fechado' ? 'Fechado hoje' : 'Passo '+(POS[p]+1)+' de 10 · '+NOMES[p];
+    $('#wz-prog').style.width = p==='fechado' ? '0%' : ((POS[p]+1)/10*100)+'%';
     $('[data-wa="voltar"]', wz).disabled = !W.hist.length;
     bolsa(false);
     rodape();
