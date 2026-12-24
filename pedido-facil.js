@@ -73,7 +73,7 @@
   .wz-sab.on{border-color:var(--ouro);background:linear-gradient(160deg,rgba(233,197,154,.14),rgba(233,197,154,.03))}
   .wz-ft{position:relative;flex:none;width:124px;height:124px;border-radius:17px;padding:5px;background:linear-gradient(160deg,#F6DCB4,#C9935A 55%,#9c6a3a);box-shadow:0 12px 26px rgba(0,0,0,.45)}
   .wz-ft::before{content:'';position:absolute;inset:5px;border-radius:12px;background:radial-gradient(circle at 30% 25%,#6e1626,#3a0812 60%,#24050b)}
-  .wz-ft img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;padding:0}
+  .wz-ft img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:cover;border-radius:12px;padding:0}
   .wz-ft:has(img) .gr{display:none}
   .wz-ft .leg{position:absolute;right:8px;bottom:7px;font:400 11px Jost;letter-spacing:.08em;color:#FBEFE3;background:rgba(26,4,8,.6);border-radius:999px;padding:3px 9px}
   .wz-ft img+.leg{display:inline-block}.wz-ft .leg{display:none}
@@ -210,7 +210,7 @@
   function foto(nome, desc){
     var gs = ings(desc);
     return '<span class="wz-ft"><span class="gr">'+gs.map(function(g){ return '<i style="background:'+(COR[g.toLowerCase()]||'#C9935A')+'"></i>'; }).join('')+'</span>'
-      + '<img src="sabor-'+slug(nome)+'.png" alt="Chocolate sabor '+esc(nome)+'" loading="lazy" onerror="this.remove()"></span>';
+      + '<img src="sabor-'+slug(nome)+'-m.jpg" alt="Chocolate sabor '+esc(nome)+'" loading="lazy" onerror="this.remove()"></span>';
   }
   function listaIngs(desc){ return '<span class="wz-ings">'+ings(desc).map(function(g){ return '<span><i style="background:'+(COR[g.toLowerCase()]||'#C9935A')+'"></i>'+esc(g.charAt(0).toUpperCase()+g.slice(1))+'</span>'; }).join('')+'</span>'; }
   function minPreco(f, q){ var m = 1e9; Object.keys(D.p).forEach(function(k){ var p = k.split('|'); if (p[1]===f+q && D.p[k] < m) m = D.p[k]; }); return m < 1e9 ? m : null; }
